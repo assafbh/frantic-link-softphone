@@ -19,13 +19,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Select Xcode 16
+      - name: Select latest Xcode
         run: |
-          XCODE_APP=$(ls -d /Applications/Xcode_16*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          ls -d /Applications/Xcode*.app || true
+          XCODE_APP=$(ls -d /Applications/Xcode_*.app /Applications/Xcode.app 2>/dev/null | sort -V | tail -n 1 || true)
           if [ -n "$XCODE_APP" ]; then
             sudo xcode-select -s "$XCODE_APP/Contents/Developer"
           fi
           xcodebuild -version
+          swift --version
+          # If Swift < 6.2, drop Package.resolved so SwiftPM picks a compatible swift-protobuf version
+          if swift --version | grep -qE "Swift version (5\.|6\.0|6\.1)"; then
+            echo "Swift < 6.2 detected; removing Package.resolved to allow compatible swift-protobuf resolution"
+            rm -f ios/LinphoneApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+          fi
 
       - name: Install Apple Distribution certificate & provisioning profiles
         env:
