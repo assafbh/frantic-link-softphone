@@ -1,0 +1,170 @@
+name: iOS Build & TestFlight Upload
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-build.yml"
+
+jobs:
+  build-and-upload:
+    name: Build, Sign & Upload iOS IPA
+    runs-on: macos-15
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 16
+        run: |
+          XCODE_APP=$(ls -d /Applications/Xcode_16*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$XCODE_APP" ]; then
+            sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          fi
+          xcodebuild -version
+
+      - name: Install Apple Distribution certificate & provisioning profiles
+        env:
+          APPLE_DISTRIBUTION_P12_BASE64: ${{ secrets.APPLE_DISTRIBUTION_P12_BASE64 }}
+          APPLE_DISTRIBUTION_P12_PASSWORD: ${{ secrets.APPLE_DISTRIBUTION_P12_PASSWORD }}
+          PROVISIONING_PROFILE_APP_BASE64: ${{ secrets.PROVISIONING_PROFILE_APP_BASE64 }}
+          PROVISIONING_PROFILE_MSG_SERVICE_BASE64: ${{ secrets.PROVISIONING_PROFILE_MSG_SERVICE_BASE64 }}
+          PROVISIONING_PROFILE_MSG_CONTENT_BASE64: ${{ secrets.PROVISIONING_PROFILE_MSG_CONTENT_BASE64 }}
+          PROVISIONING_PROFILE_LINPHONE_EXT_BASE64: ${{ secrets.PROVISIONING_PROFILE_LINPHONE_EXT_BASE64 }}
+        run: |
+          set -euo pipefail
+
+          KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
+          KEYCHAIN_PASS="$(uuidgen)"
+          echo "KEYCHAIN_PATH=$KEYCHAIN_PATH" >> "$GITHUB_ENV"
+
+          security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+
+          P12_PATH="$RUNNER_TEMP/dist.p12"
+          echo "$APPLE_DISTRIBUTION_P12_BASE64" | base64 --decode > "$P12_PATH"
+          security import "$P12_PATH" -P "$APPLE_DISTRIBUTION_P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -k "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security list-keychain -d user -s "$KEYCHAIN_PATH" login.keychain-db
+          rm -f "$P12_PATH"
+
+          PROFILES_DIR="$HOME/Library/MobileDevice/Provisioning Profiles"
+          mkdir -p "$PROFILES_DIR"
+
+          install_profile() {
+            local b64="$1"
+            local tmp="$RUNNER_TEMP/profile.mobileprovision"
+            echo "$b64" | base64 --decode > "$tmp"
+            local plist="$RUNNER_TEMP/profile.plist"
+            security cms -D -i "$tmp" > "$plist"
+            local uuid
+            uuid=$(/usr/libexec/PlistBuddy -c "Print :UUID" "$plist")
+            local name
+            name=$(/usr/libexec/PlistBuddy -c "Print :Name" "$plist")
+            cp "$tmp" "$PROFILES_DIR/${uuid}.mobileprovision"
+            echo "Installed profile: ${name} (${uuid})"
+            rm -f "$tmp" "$plist"
+          }
+
+          install_profile "$PROVISIONING_PROFILE_APP_BASE64"
+          install_profile "$PROVISIONING_PROFILE_MSG_SERVICE_BASE64"
+          install_profile "$PROVISIONING_PROFILE_MSG_CONTENT_BASE64"
+          install_profile "$PROVISIONING_PROFILE_LINPHONE_EXT_BASE64"
+
+      - name: Resolve Swift Package dependencies
+        run: |
+          xcodebuild -resolvePackageDependencies \
+            -project ios/LinphoneApp.xcodeproj \
+            -scheme Linphone
+
+      - name: Archive iOS app
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          xcodebuild archive \
+            -project ios/LinphoneApp.xcodeproj \
+            -scheme Linphone \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath build/frantic-link.xcarchive \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            DEVELOPMENT_TEAM="ZCQ6536BJM" \
+            CODE_SIGN_STYLE="Manual" \
+            CODE_SIGN_IDENTITY="Apple Distribution" \
+            | tee build/archive.log
+
+      - name: Export signed App Store IPA
+        run: |
+          set -euo pipefail
+          cat <<'EOF' > build/ExportOptions.plist
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>signingStyle</key>
+            <string>manual</string>
+            <key>teamID</key>
+            <string>ZCQ6536BJM</string>
+            <key>signingCertificate</key>
+            <string>Apple Distribution</string>
+            <key>uploadSymbols</key>
+            <true/>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>link.frantic.softphone</key>
+              <string>frantic-link-softphone-appstore</string>
+              <key>link.frantic.softphone.linphoneExtension</key>
+              <string>frantic-link-linphoneExtension-appstore</string>
+              <key>link.frantic.softphone.msgNotificationService</key>
+              <string>frantic-link-msgNotificationService-appstore</string>
+            </dict>
+          </dict>
+          </plist>
+          EOF
+
+          xcodebuild -exportArchive \
+            -archivePath build/frantic-link.xcarchive \
+            -exportOptionsPlist build/ExportOptions.plist \
+            -exportPath build/export
+
+          ls -la build/export
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frantic-link-ios-ipa-${{ github.run_number }}
+          path: build/export/*.ipa
+          retention-days: 14
+
+      - name: Upload IPA to TestFlight
+        env:
+          ASC_API_KEY_P8_BASE64: ${{ secrets.ASC_API_KEY_P8_BASE64 }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          KEY_FILE="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_API_KEY_ID}.p8"
+          echo "$ASC_API_KEY_P8_BASE64" | base64 --decode > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+
+          IPA_PATH=$(ls build/export/*.ipa | head -n 1)
+          xcrun altool --upload-app \
+            --type ios \
+            --file "$IPA_PATH" \
+            --apiKey "$ASC_API_KEY_ID" \
+            --apiIssuer "$ASC_API_ISSUER_ID"
+
+      - name: Clean up signing assets
+        if: always()
+        run: |
+          security delete-keychain "${KEYCHAIN_PATH:-}" 2>/dev/null || true
+          rm -rf "$HOME/Library/MobileDevice/Provisioning Profiles" 2>/dev/null || true
+          rm -rf "$HOME/.appstoreconnect/private_keys" 2>/dev/null || true

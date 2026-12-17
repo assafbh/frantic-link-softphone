@@ -1,0 +1,400 @@
+/*
+ * Copyright (c) 2010-2023 Belledonne Communications SARL.
+ *
+ * This file is part of linphone-iphone
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+import linphonesw
+import Combine
+import SwiftUI
+
+class HistoryListViewModel: ObservableObject {
+	
+	private var coreContext = CoreContext.shared
+	
+	@Published var callLogs: [HistoryModel] = []
+	var callLogsTmp: [HistoryModel] = []
+	
+	var callLogsAddressToDelete = ""
+	var callLogCoreDelegate: CoreDelegate?
+	
+	@Published var callLogsFilter = ""
+	@Published var missedCallsOnly = false
+	
+	@Published var selectedCall: HistoryModel?
+	
+	@Published var displayedConversation: ConversationModel?
+	
+	private var historyChatRoomDelegate: ChatRoomDelegate?
+	
+	init() {
+		computeCallLogsList()
+        SharedMainViewModel.shared.updateMissedCallsCount()
+	}
+	
+	func computeCallLogsList() {
+		coreContext.doOnCoreQueue { core in
+			let account = core.defaultAccount
+			
+			// Fetch all call logs if only one account to workaround no history issue
+			// TODO FIXME: remove workaround later
+			let logs = (core.accountList.count > 1)
+				? (account?.callLogs ?? core.callLogs)
+				: core.callLogs
+			
+			var callLogsTmpBis: [HistoryModel] = []
+			
+			logs.forEach { log in
+				callLogsTmpBis.append(HistoryModel(callLog: log))
+			}
+			
+			DispatchQueue.main.async {
+				self.callLogsTmp = callLogsTmpBis
+				self.applyCallLogsFilters()
+			}
+			
+			self.callLogCoreDelegate = CoreDelegateStub(onCallLogUpdated: { (_: Core, _: CallLog) in
+				let account = core.defaultAccount
+				let logs = account?.callLogs != nil ? account!.callLogs : core.callLogs
+				
+				var callLogsTmpBis: [HistoryModel] = []
+				
+				logs.forEach { log in
+					callLogsTmpBis.append(HistoryModel(callLog: log))
+				}
+				
+				DispatchQueue.main.async {
+					self.callLogsTmp = callLogsTmpBis
+					self.applyCallLogsFilters()
+				}
+				
+                SharedMainViewModel.shared.updateMissedCallsCount()
+			})
+			core.addDelegate(delegate: self.callLogCoreDelegate!)
+		}
+	}
+	
+	func getCallIconResId(callStatus: Call.Status, isOutgoing: Bool) -> String {
+		switch callStatus {
+		case Call.Status.Missed:
+			if isOutgoing {
+				"outgoing-call-missed"
+			} else {
+				"incoming-call-missed"
+			}
+			
+		case Call.Status.Success:
+			if isOutgoing {
+				"outgoing-call"
+			} else {
+				"incoming-call"
+			}
+			
+		default:
+			if isOutgoing {
+				"outgoing-call-rejected"
+			} else {
+				"incoming-call-rejected"
+			}
+		}
+	}
+	
+	func getCallText(callStatus: Call.Status, isOutgoing: Bool) -> String {
+		switch callStatus {
+		case Call.Status.Missed:
+			if isOutgoing {
+				String(localized: "call_outgoing")
+			} else {
+				String(localized: "notification_missed_call_title")
+			}
+			
+		case Call.Status.Success:
+			if isOutgoing {
+				String(localized: "call_outgoing")
+			} else {
+				String(localized: "call_audio_incoming")
+			}
+			
+		default:
+			if isOutgoing {
+				String(localized: "call_outgoing")
+			} else {
+				String(localized: "call_audio_incoming")
+			}
+		}
+	}
+	
+	func getCallTime(startDate: time_t) -> String {
+		let timeInterval = TimeInterval(startDate)
+		
+		let myNSDate = Date(timeIntervalSince1970: timeInterval)
+		
+		if Calendar.current.isDateInToday(myNSDate) {
+			let formatter = DateFormatter()
+			formatter.dateFormat = Locale.current.identifier == "fr_FR" ? "HH:mm" : "h:mm a"
+			return "Today | " + formatter.string(from: myNSDate)
+		} else if Calendar.current.isDateInYesterday(myNSDate) {
+			let formatter = DateFormatter()
+			formatter.dateFormat = Locale.current.identifier == "fr_FR" ? "HH:mm" : "h:mm a"
+			return "Yesterday | " + formatter.string(from: myNSDate)
+		} else if Calendar.current.isDate(myNSDate, equalTo: .now, toGranularity: .year) {
+			let formatter = DateFormatter()
+			formatter.dateFormat = Locale.current.identifier == "fr_FR" ? "dd/MM | HH:mm" : "MM/dd | h:mm a"
+			return formatter.string(from: myNSDate)
+		} else {
+			let formatter = DateFormatter()
+			formatter.dateFormat = Locale.current.identifier == "fr_FR" ? "dd/MM/yy | HH:mm" : "MM/dd/yy | h:mm a"
+			return formatter.string(from: myNSDate)
+		}
+	}
+	
+	func filterCallLogs(filter: String) {
+		callLogsFilter = filter
+		applyCallLogsFilters()
+	}
+	
+	func resetFilterCallLogs() {
+		callLogsFilter = ""
+		applyCallLogsFilters()
+	}
+	
+	func setMissedCallsOnly(_ missedOnly: Bool) {
+		guard missedCallsOnly != missedOnly else { return }
+		missedCallsOnly = missedOnly
+		applyCallLogsFilters()
+	}
+	
+	func applyCallLogsFilters() {
+		let filter = callLogsFilter.lowercased()
+		let missedOnly = missedCallsOnly
+		callLogs = callLogsTmp.filter { callLog in
+			(!missedOnly || callLog.isMissed) && (filter.isEmpty || callLog.addressName.lowercased().contains(filter))
+		}
+	}
+	
+	func removeCallLogs() {
+		if callLogsAddressToDelete.isEmpty {
+			coreContext.doOnCoreQueue { core in
+				let account = core.defaultAccount
+				if account != nil {
+					account!.clearCallLogs()
+				} else {
+					core.clearCallLogs()
+				}
+				
+				DispatchQueue.main.async {
+					self.callLogs.removeAll()
+					self.callLogsTmp.removeAll()
+				}
+			}
+		} else {
+			removeCallLogsWithAddress()
+			callLogsAddressToDelete = ""
+		}
+	}
+	
+	func removeCallLogsWithAddress() {
+		self.callLogsTmp.filter { $0.address == callLogsAddressToDelete }.forEach { historyModel in
+			removeCallLog(historyModel: historyModel)
+		}
+	}
+	
+	func removeCallLog(historyModel: HistoryModel) {
+		self.callLogsTmp.removeAll(where: { $0.id == historyModel.id })
+		self.callLogs.removeAll(where: { $0.id == historyModel.id })
+		
+		coreContext.doOnCoreQueue { core in
+			core.removeCallLog(callLog: historyModel.callLog)
+		}
+	}
+	
+	func refreshHistoryAvatarModel() {
+		coreContext.doOnCoreQueue { _ in
+			self.callLogs.forEach { historyModel in
+				historyModel.refreshAvatarModel()
+			}
+		}
+	}
+	
+	func displayChatRoomFromCallLog(historyModel: HistoryModel) {
+		coreContext.doOnCoreQueue { core in
+			guard let callLogChatRoom = historyModel.callLog.chatRoom else {
+				Log.warn("\(HistoryModel.TAG) Call log \(historyModel.callLogId) has no associated chat room, can't display it")
+				return
+			}
+			
+			let chatRoomId = LinphoneUtils.getConversationId(chatRoom: callLogChatRoom)
+			Log.info("\(HistoryModel.TAG) Opening chat room \(chatRoomId) associated with call log \(historyModel.callLogId)")
+			
+			// Re-search the chat room to make sure we use a live reference
+			guard let chatRoom = core.searchChatRoomByIdentifier(identifier: chatRoomId) else {
+				Log.error("\(HistoryModel.TAG) No chat room found with identifier \(chatRoomId), can't display it")
+				return
+			}
+			
+			let model = ConversationModel(chatRoom: chatRoom)
+			DispatchQueue.main.async {
+				SharedMainViewModel.shared.operationInProgress = true
+				DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+					self.displayedConversation = model
+					SharedMainViewModel.shared.operationInProgress = false
+				}
+			}
+		}
+	}
+	
+	func createOneToOneChatRoomWith(remote: Address) {
+		CoreContext.shared.doOnCoreQueue { core in
+			let account = core.defaultAccount
+			if account == nil {
+				Log.error(
+					"\(ConversationForwardMessageViewModel.TAG) No default account found, can't create conversation with \(remote.asStringUriOnly())"
+				)
+				return
+			}
+			
+			DispatchQueue.main.async {
+				SharedMainViewModel.shared.operationInProgress = true
+			}
+			
+			do {
+				guard let params = LinphoneUtils.getChatRoomParamsForOneToOneConversationWithAddress(address: remote) else {
+					Log.error(
+						"\(ConversationForwardMessageViewModel.TAG) Account is in secure mode, can't chat with SIP address of different domain \(remote.asStringUriOnly())"
+					)
+					
+					DispatchQueue.main.async {
+						SharedMainViewModel.shared.operationInProgress = false
+						ToastViewModel.shared.show("Failed_to_create_conversation_error")
+					}
+					return
+				}
+				
+				let participants = [remote]
+				let localAddress = account?.params?.identityAddress
+				let existingChatRoom = core.searchChatRoom(params: params, localAddr: localAddress, remoteAddr: nil, participants: participants)
+				if existingChatRoom == nil {
+					Log.info(
+						"\(ConversationForwardMessageViewModel.TAG) No existing 1-1 conversation between local account \(localAddress?.asStringUriOnly() ?? "") and remote \(remote.asStringUriOnly()) was found for given parameters, let's create it"
+					)
+					
+					do {
+						let chatRoom = try core.createChatRoom(params: params, participants: participants)
+						if params.chatParams?.backend == ChatRoom.Backend.FlexisipChat {
+							let state = chatRoom.state
+							if state == ChatRoom.State.Created {
+								let chatRoomId = LinphoneUtils.getConversationId(chatRoom: chatRoom)
+								Log.info("\(ConversationForwardMessageViewModel.TAG) 1-1 conversation \(chatRoomId) has been created")
+								
+								let model = ConversationModel(chatRoom: chatRoom)
+								DispatchQueue.main.async {
+									self.displayedConversation = model
+									SharedMainViewModel.shared.operationInProgress = false
+								}
+							} else {
+								Log.info("\(ConversationForwardMessageViewModel.TAG) Conversation isn't in Created state yet (state is \(state)), wait for it")
+								self.chatRoomAddDelegate(core: core, chatRoom: chatRoom)
+							}
+						} else {
+							let chatRoomId = LinphoneUtils.getConversationId(chatRoom: chatRoom)
+							Log.info("\(ConversationForwardMessageViewModel.TAG) Conversation successfully created \(chatRoomId)")
+							
+							let model = ConversationModel(chatRoom: chatRoom)
+							DispatchQueue.main.async {
+								self.displayedConversation = model
+								SharedMainViewModel.shared.operationInProgress = false
+							}
+						}
+					} catch {
+						Log.error("\(ConversationForwardMessageViewModel.TAG) Failed to create 1-1 conversation with \(remote.asStringUriOnly())")
+						
+						DispatchQueue.main.async {
+							SharedMainViewModel.shared.operationInProgress = false
+							ToastViewModel.shared.show("Failed_to_create_conversation_error")
+						}
+					}
+				} else {
+					Log.warn(
+						"\(ConversationForwardMessageViewModel.TAG) A 1-1 conversation between local account \(localAddress?.asStringUriOnly() ?? "") and remote \(remote.asStringUriOnly()) for given parameters already exists!"
+					)
+					let model = ConversationModel(chatRoom: existingChatRoom!)
+					DispatchQueue.main.async {
+						self.displayedConversation = model
+						SharedMainViewModel.shared.operationInProgress = false
+					}
+				}
+			} catch {
+			}
+		}
+	}
+	
+	func chatRoomAddDelegate(core: Core, chatRoom: ChatRoom) {
+		historyChatRoomDelegate = ChatRoomDelegateStub(onStateChanged: { (chatRoom: ChatRoom, state: ChatRoom.State) in
+			let state = chatRoom.state
+			let id = LinphoneUtils.getChatRoomId(room: chatRoom)
+			if state == ChatRoom.State.CreationFailed {
+				Log.error("\(StartConversationViewModel.TAG) Conversation \(id) creation has failed!")
+				if let delegate = self.historyChatRoomDelegate {
+					chatRoom.removeDelegate(delegate: delegate)
+					self.historyChatRoomDelegate = nil
+				}
+				DispatchQueue.main.async {
+					SharedMainViewModel.shared.operationInProgress = false
+					ToastViewModel.shared.show("Failed_to_create_conversation_error")
+				}
+			}
+		}, onConferenceJoined: { (chatRoom: ChatRoom, _: EventLog) in
+			let state = chatRoom.state
+			let id = LinphoneUtils.getChatRoomId(room: chatRoom)
+			Log.info("\(StartConversationViewModel.TAG) Conversation \(id) \(chatRoom.subject ?? "") state changed: \(state)")
+			if state == ChatRoom.State.Created {
+				Log.info("\(StartConversationViewModel.TAG) Conversation \(id) successfully created")
+				if let delegate = self.historyChatRoomDelegate {
+					chatRoom.removeDelegate(delegate: delegate)
+					self.historyChatRoomDelegate = nil
+				}
+				let model = ConversationModel(chatRoom: chatRoom)
+				if 	SharedMainViewModel.shared.operationInProgress == false {
+					DispatchQueue.main.async {
+						SharedMainViewModel.shared.operationInProgress = true
+					}
+					
+					DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+						SharedMainViewModel.shared.operationInProgress = false
+						self.displayedConversation = model
+					}
+				} else {
+					DispatchQueue.main.async {
+						SharedMainViewModel.shared.operationInProgress = false
+						self.displayedConversation = model
+					}
+				}
+			} else if state == ChatRoom.State.CreationFailed {
+				Log.error("\(StartConversationViewModel.TAG) Conversation \(id) creation has failed!")
+				
+				if let delegate = self.historyChatRoomDelegate {
+					chatRoom.removeDelegate(delegate: delegate)
+					self.historyChatRoomDelegate = nil
+				}
+				DispatchQueue.main.async {
+					SharedMainViewModel.shared.operationInProgress = false
+					ToastViewModel.shared.show("Failed_to_create_conversation_error")
+				}
+			}
+		})
+		chatRoom.addDelegate(delegate: historyChatRoomDelegate!)
+	}
+}

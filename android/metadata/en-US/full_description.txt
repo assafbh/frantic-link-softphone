@@ -1,0 +1,7 @@
+frantic.link is the Android SIP softphone for Frantic voice service.
+
+It places and receives calls over TLS on sip.frantic.link. Accounts are created with a username and password, or with a provisioning QR code. The phone registers only when every address for the server is inside Frantic's network.
+
+The app is free software: GPLv3, forked from Linphone for Android 6.2.12. It links the AGPLv3 linphone-sdk. Help in the app links to the corresponding source.
+
+This build is for Frantic subscribers. It does not create Linphone accounts and it does not send usage analytics.

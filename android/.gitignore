@@ -1,0 +1,21 @@
+*.iml
+.gradle
+/local.properties
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+app/debug/
+app/release/
+.idea/
+app/bc-android.keystore
+.kotlin/
+
+# Frantic release signing and Firebase. Never commit these.
+keystore.properties
+*.keystore
+*.jks
+app/google-services.json
+google-services.json

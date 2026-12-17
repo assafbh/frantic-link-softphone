@@ -1,0 +1,47 @@
+# Secrets, keys, certificates, and signing material (NEVER COMMIT)
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.p8
+*.pem
+*.key
+*.crt
+*.cer
+*.csr
+*.pw
+*.mobileprovision
+*.provisionprofile
+*.env
+.env
+.env.*
+keystore.properties
+local.properties
+google-services.json
+GoogleService-Info.plist
+*service-account*.json
+*AuthKey*.p8
+secrets/
+secure/
+
+# Build outputs
+build/
+dist/
+out/
+*.ipa
+*.xcarchive
+*.aab
+*.apk
+*.apk.idsig
+*.dSYM.zip
+*.dSYM
+
+# Xcode / macOS / Android IDE
+.DS_Store
+DerivedData/
+xcuserdata/
+*.xcuserstate
+.gradle/
+.idea/
+.cxx/
+captures/

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppSplashScreenTheme" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/frantic_header</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/frantic_splash_icon</item>
+        <item name="postSplashScreenTheme">@style/Theme.Linphone</item>
+        <item name="android:windowSplashScreenBrandingImage">
+            @drawable/frantic_wordmark
+        </item>
+        <item name="android:windowSplashScreenBehavior">icon_preferred</item>
+    </style>
+</resources>
