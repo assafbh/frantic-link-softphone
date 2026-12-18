@@ -79,7 +79,7 @@ enum FranticAccountSetup {
 		}
 		let displayName = displayNameRaw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
 		if !displayName.isEmpty {
-			identityAddress.displayName = displayName
+			try? identityAddress.setDisplayname(newValue: displayName)
 		}
 
 		let duplicate = core.accountList.contains {
