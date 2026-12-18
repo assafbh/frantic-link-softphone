@@ -290,12 +290,6 @@ class CoreContext: ObservableObject {
 			
 			self.mCoreDelegate = CoreDelegateStub(onGlobalStateChanged: { (core: Core, state: GlobalState, _: String) in
 				if state == GlobalState.On {
-#if DEBUG
-					let pushEnvironment = ".dev"
-#else
-					let pushEnvironment = ""
-#endif
-
 					if MagicSearchSingleton.shared.magicSearch == nil {
 						MagicSearchSingleton.shared.recreateMagicSearch(core: core)
 					}
@@ -310,35 +304,8 @@ class CoreContext: ObservableObject {
 						}
 					}
 
-					// frantic.link: liblinphone does not read [app] team_id from the rc file.
-					// Without this, pn-param uses the SDK placeholder team "ABCD1234".
-					let franticTeamID = "ZCQ6536BJM"
-					if let corePushConfig = core.pushNotificationConfig, corePushConfig.teamId != franticTeamID {
-						corePushConfig.teamId = franticTeamID
-					}
-					for account in core.accountList {
-						let pushConfig = account.params?.pushNotificationConfig
-						let providerWrong = pushConfig?.provider != ("apns" + pushEnvironment)
-						let teamWrong = pushConfig?.teamId != franticTeamID
-						if providerWrong || teamWrong {
-							let newParams = account.params?.clone()
-							
-							if providerWrong {
-								Log.info("Account \(String(describing: newParams?.identityAddress?.asStringUriOnly())) - updating apple push provider from \(String(describing: newParams?.pushNotificationConfig?.provider)) to apns\(pushEnvironment)")
-								newParams?.pushNotificationConfig?.provider = "apns" + pushEnvironment
-							}
-							if teamWrong {
-								Log.info("Account \(String(describing: newParams?.identityAddress?.asStringUriOnly())) - setting APNs team id \(franticTeamID)")
-								newParams?.pushNotificationConfig?.teamId = franticTeamID
-								// Clear a previously generated pn-param so the SDK rebuilds it with the new team id.
-								if let p = newParams?.pushNotificationConfig?.param, p.hasPrefix("ABCD1234.") {
-									newParams?.pushNotificationConfig?.param = ""
-								}
-							}
-							
-							account.params = newParams
-						}
-					}
+					// frantic.link: force team id ZCQ6536BJM and drop any pn-param built with "ABCD1234".
+					FranticPushTeam.enforce(core: core)
 					
 					let pendingActions = self.actionsToPerformOnCoreQueueWhenCoreIsStarted
 					self.actionsToPerformOnCoreQueueWhenCoreIsStarted.removeAll()
@@ -429,6 +396,10 @@ class CoreContext: ObservableObject {
 			}, onConfiguringStatus: { (_: Core, status: ConfiguringState, message: String) in
 				Log.info("New configuration state is \(status) = \(message)\n")
 				self.handleConfigurationChanged(status: status)
+				if self.mCore.globalState == .On {
+					// frantic.link: provisioning can replace accounts; keep team id ZCQ6536BJM.
+					FranticPushTeam.enforce(core: self.mCore)
+				}
 			}, onLogCollectionUploadStateChanged: { (_: Core, _: Core.LogCollectionUploadState, info: String) in
 				if info.starts(with: "http") || info.starts(with: "https") {
 					DispatchQueue.main.async {
@@ -499,6 +470,9 @@ class CoreContext: ObservableObject {
 				}
 			}, onAccountAdded: { (_: Core, acc: Account) in
 				self.forceRemotePushToMatchVoipPushSettings(account: acc)
+				// frantic.link: accounts added after startup (QR scan, manual login) must use team id ZCQ6536BJM.
+				FranticPushTeam.enforce(pushConfig: self.mCore.pushNotificationConfig)
+				FranticPushTeam.enforce(account: acc)
 				
 				var accountModels: [AccountModel] = []
 				for account in self.mCore.accountList {
@@ -569,6 +543,7 @@ class CoreContext: ObservableObject {
 			AppServices.corePreferences.reloadFromConfig()
 			if self.mCore.globalState == .On {
 				FranticRegistrationGuard.enforce(core: self.mCore)
+				FranticPushTeam.enforce(core: self.mCore)
 			}
 		}
 	}

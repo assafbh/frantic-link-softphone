@@ -117,7 +117,8 @@ enum FranticAccountSetup {
 			let pushEnvironment = ""
 #endif
 			accountParams.pushNotificationConfig?.provider = "apns" + pushEnvironment
-			accountParams.pushNotificationConfig?.teamId = "ZCQ6536BJM"
+			FranticPushTeam.enforce(core: core)
+			FranticPushTeam.enforce(params: accountParams)
 
 			Log.info("\(tag) Creating \(identityAddress.asStringUriOnly()) via \(proxy.asStringUriOnly()) (TLS)")
 			let account = try core.createAccount(params: accountParams)
@@ -160,6 +161,87 @@ enum FranticProvisioning {
 				return .added
 			}
 			return .failed(result.error ?? ProvisioningLink.invalidMessage)
+		}
+	}
+}
+
+/// frantic.link: forces the Apple team id ZCQ6536BJM into every push configuration.
+///
+/// liblinphone builds pn-param as "<teamId>.<bundleId>.<services>" and uses the SDK
+/// placeholder team "ABCD1234" until the app sets the team id. It only rebuilds pn-param
+/// when pn-param is empty, when the push services change, or when the push tokens change.
+/// Setting the team id alone does not rebuild an existing pn-param.
+///
+/// `core.createAccountParams()` copies the core push configuration, including a pn-param
+/// that the core generated with "ABCD1234" before the team id was set. An account created
+/// after the core started (QR scan, manual login) therefore inherited
+/// "ABCD1234.link.frantic.softphone.voip&remote", even though its team id was set to
+/// ZCQ6536BJM. This helper sets the team id and clears any pn-param that does not start
+/// with "ZCQ6536BJM.", so liblinphone rebuilds it with the correct team id.
+/// All functions must run on the Linphone core queue.
+enum FranticPushTeam {
+	static let teamID = "ZCQ6536BJM"
+	static let tag = "[Frantic Push]"
+
+	/// True when pn-param exists and was not built with the frantic.link team id.
+	static func paramIsWrong(_ param: String?) -> Bool {
+		guard let param = param, !param.isEmpty else { return false }
+		return !param.hasPrefix(teamID + ".")
+	}
+
+	/// Fixes one push configuration in place. Returns true when it changed something.
+	@discardableResult
+	static func enforce(pushConfig: PushNotificationConfig?) -> Bool {
+		guard let pushConfig = pushConfig else { return false }
+		var changed = false
+#if DEBUG
+		let wantedProvider = "apns.dev"
+#else
+		let wantedProvider = "apns"
+#endif
+		if pushConfig.provider != wantedProvider {
+			Log.info("\(tag) Updating Apple push provider from [\(pushConfig.provider ?? "")] to \(wantedProvider)")
+			pushConfig.provider = wantedProvider
+			changed = true
+		}
+		if pushConfig.teamId != teamID {
+			pushConfig.teamId = teamID
+			changed = true
+		}
+		if paramIsWrong(pushConfig.param) {
+			Log.info("\(tag) Clearing pn-param [\(pushConfig.param ?? "")] so the SDK rebuilds it with team id \(teamID)")
+			pushConfig.param = ""
+			changed = true
+		}
+		return changed
+	}
+
+	/// Fixes account parameters that are not applied to an account yet.
+	static func enforce(params: AccountParams) {
+		enforce(pushConfig: params.pushNotificationConfig)
+	}
+
+	/// Fixes one account. Returns true when the account parameters changed.
+	@discardableResult
+	static func enforce(account: Account) -> Bool {
+		guard let params = account.params, let pushConfig = params.pushNotificationConfig else { return false }
+#if DEBUG
+		let wantedProvider = "apns.dev"
+#else
+		let wantedProvider = "apns"
+#endif
+		guard pushConfig.teamId != teamID || paramIsWrong(pushConfig.param) || pushConfig.provider != wantedProvider else { return false }
+		guard let clone = params.clone() else { return false }
+		enforce(pushConfig: clone.pushNotificationConfig)
+		account.params = clone
+		return true
+	}
+
+	/// Fixes the core push configuration (the template for new accounts) and every account.
+	static func enforce(core: Core) {
+		enforce(pushConfig: core.pushNotificationConfig)
+		for account in core.accountList {
+			enforce(account: account)
 		}
 	}
 }
