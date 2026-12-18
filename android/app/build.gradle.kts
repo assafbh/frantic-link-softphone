@@ -63,7 +63,7 @@ try {
     println("Git branch name: $gitBranch")
 
     gitVersion = when {
-        gitDescribe.isEmpty() -> "6.2.12-frantic.1"
+        gitDescribe.isEmpty() -> "6.2.12-frantic.2"
         gitCommitsCount.toInt() == 0 -> gitDescribe
         else -> "$gitDescribe.$gitCommitsCount+$gitCommitHash"
     }
@@ -95,8 +95,8 @@ android {
         applicationId = packageName
         minSdk = 28 // Android 9 (Pie)
         targetSdk = 37 // Android 17 (Cinnamon Bun)
-        versionCode = 6020121 // 6.02.012-frantic.1, above upstream 6.2.12
-        versionName = "6.2.12-frantic.1"
+        versionCode = 6020122 // 6.02.012-frantic.2, above upstream 6.2.12
+        versionName = "6.2.12-frantic.2"
 
         manifestPlaceholders["appAuthRedirectScheme"] = packageName
 

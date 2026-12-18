@@ -109,6 +109,14 @@ struct ThirdPartySipAccountLoginFragment: View {
 		.navigationBarHidden(true)
 		.edgesIgnoringSafeArea(.bottom)
 		.edgesIgnoringSafeArea(.horizontal)
+		.onAppear {
+			if accountLoginViewModel.domain.isEmpty {
+				accountLoginViewModel.domain = "sip.frantic.link"
+			}
+			if accountLoginViewModel.transportType.isEmpty {
+				accountLoginViewModel.transportType = "TLS"
+			}
+		}
 	}
 	
 	func innerScrollView(geometry: GeometryProxy) -> some View {
@@ -139,7 +147,7 @@ struct ThirdPartySipAccountLoginFragment: View {
 			.padding(.bottom, 20)
 			
 			VStack(alignment: .leading) {
-				Text(String(localized: "username")+"*")
+				Text(String(localized: "assistant_manual_setup_username")+"*")
 					.default_text_style_700(styleSize: 15)
 					.padding(.bottom, -5)
 				
@@ -199,7 +207,7 @@ struct ThirdPartySipAccountLoginFragment: View {
 				)
 				.padding(.bottom)
 				
-				Text(String(localized: "sip_address_domain")+"*")
+				Text(String(localized: "assistant_manual_setup_server")+"*")
 					.default_text_style_700(styleSize: 15)
 					.padding(.bottom, -5)
 				

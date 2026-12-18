@@ -1,56 +1,71 @@
-/*
- * Copyright (c) 2010-2023 Belledonne Communications SARL.
- *
- * This file is part of Linphone
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <http://www.gnu.org/licenses/>.
- */
-
+import AVFoundation
 import SwiftUI
 
 struct QrCodeScannerFragment: View {
-	
+
 	@ObservedObject private var coreContext = CoreContext.shared
-	
+	@StateObject private var accountLoginViewModel = AccountLoginViewModel()
+
 	@Environment(\.dismiss) var dismiss
-	
-	@State var scanResult = "Scan a QR code"
-	
+
+	@State var scanResult = String(localized: "assistant_qr_scanner_prompt")
+	@State private var isFlashlightOn = false
+
 	var body: some View {
 		ZStack(alignment: .top) {
 			QRScanner(result: $scanResult)
-			
-			Text(scanResult)
-				.default_text_style_white_800(styleSize: 20)
-				.padding(.top, 175)
-			
-			HStack {
-				Button {
-					dismiss()
-				} label: {
-					Image("caret-left")
-						.renderingMode(.template)
-						.resizable()
-						.foregroundStyle(Color.white)
-						.frame(width: 25, height: 25, alignment: .leading)
-						.padding(.all, 10)
-						.padding(.leading, -10)
+
+			VStack {
+				HStack {
+					Button {
+						setFlashlight(on: false)
+						dismiss()
+					} label: {
+						Image("caret-left")
+							.renderingMode(.template)
+							.resizable()
+							.foregroundStyle(Color.white)
+							.frame(width: 25, height: 25, alignment: .leading)
+							.padding(.all, 10)
+					}
+
+					Spacer()
+
+					Button {
+						toggleFlashlight()
+					} label: {
+						Text("assistant_qr_flashlight")
+							.default_text_style_white_600(styleSize: 15)
+							.padding(.horizontal, 14)
+							.padding(.vertical, 8)
+							.background(isFlashlightOn ? Color.orangeMain500 : Color.black.opacity(0.55))
+							.cornerRadius(20)
+					}
 				}
-				.padding()
-				.padding(.top, 50)
-				
+				.padding(.horizontal, 16)
+				.padding(.top, 56)
+
+				Text(scanResult)
+					.default_text_style_white_800(styleSize: 18)
+					.multilineTextAlignment(.center)
+					.padding(.horizontal, 28)
+					.padding(.top, 24)
+					.shadow(color: Color.black.opacity(0.6), radius: 4, x: 0, y: 1)
+
 				Spacer()
+
+				NavigationLink(destination: {
+					ThirdPartySipAccountLoginFragment(accountLoginViewModel: accountLoginViewModel)
+				}, label: {
+					Text("assistant_qr_enter_manually")
+						.default_text_style_white_600(styleSize: 15)
+						.underline()
+						.padding(.horizontal, 18)
+						.padding(.vertical, 10)
+						.background(Color.black.opacity(0.55))
+						.cornerRadius(20)
+				})
+				.padding(.bottom, 48)
 			}
 		}
 		.edgesIgnoringSafeArea(.all)
@@ -59,18 +74,28 @@ struct QrCodeScannerFragment: View {
 			coreContext.codeScannerIsOpen = true
 		}
 		.onDisappear {
+			setFlashlight(on: false)
 			coreContext.codeScannerIsOpen = false
 		}
-		
-		/*
-		if $isShowToast {
-			ZStack {
-				
-			}.onAppear {
-				dismiss()
-			}
+	}
+
+	private func toggleFlashlight() {
+		setFlashlight(on: !isFlashlightOn)
+	}
+
+	private func setFlashlight(on: Bool) {
+		guard let device = AVCaptureDevice.default(for: .video), device.hasTorch else {
+			isFlashlightOn = false
+			return
 		}
-		 */
+		do {
+			try device.lockForConfiguration()
+			device.torchMode = on ? .on : .off
+			device.unlockForConfiguration()
+			isFlashlightOn = on
+		} catch {
+			isFlashlightOn = false
+		}
 	}
 }
 

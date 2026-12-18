@@ -84,7 +84,7 @@
                     android:layout_marginStart="16dp"
                     android:layout_marginEnd="16dp"
                     android:labelFor="@id/username"
-                    android:text="@{@string/username + `*`}"
+                    android:text="@{@string/assistant_manual_setup_username + `*`}"
                     app:layout_constraintTop_toBottomOf="@id/wordmark"
                     app:layout_constraintStart_toStartOf="@id/username"/>
 
@@ -102,7 +102,7 @@
                     android:textColor="?attr/color_main2_600"
                     android:background="@drawable/edit_text_background"
                     android:inputType="text"
-                    android:hint="@string/username"
+                    android:hint="@string/assistant_manual_setup_username"
                     app:layout_constraintWidth_max="@dimen/text_input_max_width"
                     app:layout_constraintTop_toBottomOf="@id/username_label"
                     app:layout_constraintStart_toStartOf="parent"
@@ -165,7 +165,7 @@
                     android:layout_marginStart="16dp"
                     android:layout_marginEnd="16dp"
                     android:labelFor="@id/domain"
-                    android:text="@{@string/sip_address_domain + `*`, default=`Domain*`}"
+                    android:text="@{@string/assistant_manual_setup_server + `*`, default=`Server*`}"
                     app:layout_constraintTop_toBottomOf="@id/password"
                     app:layout_constraintStart_toStartOf="@id/domain"/>
 

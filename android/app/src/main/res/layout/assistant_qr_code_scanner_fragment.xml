@@ -8,6 +8,12 @@
             name="backClickListener"
             type="View.OnClickListener" />
         <variable
+            name="flashlightClickListener"
+            type="View.OnClickListener" />
+        <variable
+            name="manualSetupClickListener"
+            type="View.OnClickListener" />
+        <variable
             name="viewModel"
             type="org.linphone.ui.assistant.viewmodel.QrCodeViewModel" />
     </data>
@@ -21,37 +27,81 @@
             android:id="@+id/qr_code_preview"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            app:radius="@dimen/zero"
             app:alignTopRight="true"
             app:displayMode="occupy_all_space"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:radius="@dimen/zero" />
 
         <ImageView
-            style="@style/icon_top_bar_button_style"
             android:id="@+id/back"
-            android:onClick="@{backClickListener}"
+            style="@style/icon_top_bar_button_style"
             android:layout_width="@dimen/top_bar_height"
             android:layout_height="@dimen/top_bar_height"
-            android:src="@drawable/caret_left"
             android:contentDescription="@string/content_description_go_back_icon"
-            app:tint="@color/bc_white"
+            android:onClick="@{backClickListener}"
+            android:src="@drawable/caret_left"
+            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent"/>
+            app:tint="@color/bc_white" />
 
         <androidx.appcompat.widget.AppCompatTextView
-            style="@style/assistant_page_title_style"
+            android:id="@+id/flashlight_button"
+            style="@style/default_text_style_600"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="16dp"
+            android:background="#66000000"
+            android:gravity="center"
+            android:onClick="@{flashlightClickListener}"
+            android:paddingStart="14dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="8dp"
+            android:text="@string/assistant_qr_flashlight"
+            android:textColor="@color/bc_white"
+            android:textSize="14sp"
+            app:layout_constraintBottom_toBottomOf="@id/back"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/back" />
+
+        <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/title"
+            style="@style/assistant_page_title_style"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="100dp"
-            android:text="@string/assistant_scan_qr_code"
+            android:layout_marginStart="24dp"
+            android:layout_marginTop="88dp"
+            android:layout_marginEnd="24dp"
             android:gravity="center"
-            app:layout_constraintTop_toTopOf="parent"
+            android:text="@string/assistant_qr_scanner_prompt"
+            android:textColor="@color/bc_white"
+            android:textSize="17sp"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"/>
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/enter_manually"
+            style="@style/default_text_style_600"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="40dp"
+            android:background="#80000000"
+            android:gravity="center"
+            android:onClick="@{manualSetupClickListener}"
+            android:paddingStart="18dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="18dp"
+            android:paddingBottom="10dp"
+            android:text="@string/assistant_qr_enter_manually"
+            android:textColor="@color/bc_white"
+            android:textSize="14sp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

@@ -95,7 +95,7 @@ struct PermissionsFragment: View {
 					.background(Color.grayMain2c200)
 					.cornerRadius(40)
 					
-					Text("assistant_permissions_post_notifications_title")
+					Text(.init(String(localized: "assistant_permissions_post_notifications_title")))
 						.default_text_style(styleSize: 15)
 						.padding(.leading, 10)
 				}
@@ -112,7 +112,7 @@ struct PermissionsFragment: View {
 					.padding(16)
 					.background(Color.grayMain2c200)
 					.cornerRadius(40)
-					Text(.init(String(format: String(localized: "assistant_permissions_read_contacts_title"), Bundle.main.displayName)))
+					Text(.init(String(localized: "assistant_permissions_read_contacts_title")))
 						.default_text_style(styleSize: 15)
 						.padding(.leading, 10)
 				}
@@ -130,7 +130,7 @@ struct PermissionsFragment: View {
 					.background(Color.grayMain2c200)
 					.cornerRadius(40)
 					
-					Text("assistant_permissions_record_audio_title")
+					Text(.init(String(localized: "assistant_permissions_record_audio_title")))
 						.default_text_style(styleSize: 15)
 						.padding(.leading, 10)
 				}
@@ -148,7 +148,7 @@ struct PermissionsFragment: View {
 					.background(Color.grayMain2c200)
 					.cornerRadius(40)
 					
-					Text("assistant_permissions_access_camera_title")
+					Text(.init(String(localized: "assistant_permissions_access_camera_title")))
 						.default_text_style(styleSize: 15)
 						.padding(.leading, 10)
 				}

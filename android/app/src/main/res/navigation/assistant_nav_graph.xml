@@ -26,7 +26,17 @@
         android:id="@+id/qrCodeScannerFragment"
         android:name="org.linphone.ui.assistant.fragment.QrCodeScannerFragment"
         android:label="QrCodeScannerFragment"
-        tools:layout="@layout/assistant_qr_code_scanner_fragment" />
+        tools:layout="@layout/assistant_qr_code_scanner_fragment">
+
+        <action
+            android:id="@+id/action_qrCodeScannerFragment_to_thirdPartySipAccountLoginFragment"
+            app:destination="@id/thirdPartySipAccountLoginFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right"
+            app:launchSingleTop="true" />
+    </fragment>
 
     <fragment
         android:id="@+id/thirdPartySipAccountLoginFragment"

@@ -20,6 +20,9 @@
 package org.linphone.ui.assistant.fragment
 
 import android.Manifest
+import android.content.Context
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -48,6 +51,7 @@ class QrCodeScannerFragment : GenericFragment() {
     }
 
     private lateinit var binding: AssistantQrCodeScannerFragmentBinding
+    private var isFlashlightOn = false
 
     private val viewModel: QrCodeViewModel by navGraphViewModels(
         R.id.assistant_nav_graph
@@ -83,6 +87,18 @@ class QrCodeScannerFragment : GenericFragment() {
 
         binding.setBackClickListener {
             goBack()
+        }
+
+        binding.setFlashlightClickListener {
+            toggleFlashlight()
+        }
+
+        binding.setManualSetupClickListener {
+            if (findNavController().currentDestination?.id == R.id.qrCodeScannerFragment) {
+                val action =
+                    QrCodeScannerFragmentDirections.actionQrCodeScannerFragmentToThirdPartySipAccountLoginFragment()
+                findNavController().navigate(action)
+            }
         }
 
         viewModel.remoteProvisioningSuccessfulEvent.observe(viewLifecycleOwner) {
@@ -149,6 +165,23 @@ class QrCodeScannerFragment : GenericFragment() {
         }
 
         super.onPause()
+    }
+
+    private fun toggleFlashlight() {
+        try {
+            val cameraManager =
+                requireContext().getSystemService(Context.CAMERA_SERVICE) as CameraManager
+            val cameraId = cameraManager.cameraIdList.firstOrNull { id ->
+                val chars = cameraManager.getCameraCharacteristics(id)
+                chars.get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK &&
+                    chars.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+            } ?: return
+            isFlashlightOn = !isFlashlightOn
+            cameraManager.setTorchMode(cameraId, isFlashlightOn)
+            binding.flashlightButton.alpha = if (isFlashlightOn) 1.0f else 0.85f
+        } catch (e: Exception) {
+            Log.w("$TAG Flashlight toggle unavailable while camera is active: $e")
+        }
     }
 
     private fun goBack() {

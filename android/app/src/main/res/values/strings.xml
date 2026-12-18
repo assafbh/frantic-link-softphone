@@ -120,25 +120,25 @@
     <string name="notification_disable_speaker_for_call">Turn off speaker</string>
     <string name="notification_account_registration_error_title">Account %s registration failed!</string>
     <string name="notification_account_registration_error_message">Open &appName; to refresh the registration</string>
-    <string name="notification_in_call_foreground_service_error_title">Your correspondent does not hear you!</string>
+    <string name="notification_in_call_foreground_service_error_title">The other person cannot hear you!</string>
     <string name="notification_in_call_foreground_service_error_message">Click on this notification to fix it</string>
     <string name="notification_chat_message_hidden_content">&lt;redacted&gt;</string>
 
     <!-- First screens user see when app is installed and started -->
-    <string name="welcome_page_title">Welcome</string>
-    <string name="welcome_page_subtitle">in &appName;</string>
-    <string name="welcome_page_1_message">A <b>secured</b>, <b>open source</b> and <b>French</b> communication app.</string>
-    <string name="welcome_page_2_title">Secured</string>
-    <string name="welcome_page_2_message">Your communications are safe thanks to our <b>end-to-end encryption</b>.</string>
-    <string name="welcome_page_3_title">Open source</string>
-    <string name="welcome_page_3_message">A <b>free</b> and open source application since <b>2001</b>.</string>
+    <string name="welcome_page_title">Welcome to &appName;</string>
+    <string name="welcome_page_subtitle">Your business phone, ready anywhere.</string>
+    <string name="welcome_page_1_message">Your business phone, ready anywhere.</string>
+    <string name="welcome_page_2_title">frantic.link</string>
+    <string name="welcome_page_2_message">Your business phone, ready anywhere.</string>
+    <string name="welcome_page_3_title">frantic.link</string>
+    <string name="welcome_page_3_message">Your business phone, ready anywhere.</string>
 
     <!-- Generic toasts -->
-    <string name="phone_number_copied_to_clipboard_toast">Phone number copied into clipboard</string>
-    <string name="sip_address_copied_to_clipboard_toast">SIP address copied into clipboard</string>
+    <string name="phone_number_copied_to_clipboard_toast">Phone number copied to clipboard</string>
+    <string name="sip_address_copied_to_clipboard_toast">SIP address copied to clipboard</string>
     <string name="new_account_configured_toast">New account configured</string>
-    <string name="file_successfully_exported_to_media_store_toast">File has been exported to native gallery</string>
-    <string name="export_file_to_media_store_error_toast">Error trying to export file to native gallery</string>
+    <string name="file_successfully_exported_to_media_store_toast">File has been saved to Photos</string>
+    <string name="export_file_to_media_store_error_toast">Error saving file to Photos</string>
     <string name="file_successfully_exported_to_documents_toast">File has been exported to documents</string>
     <string name="export_file_to_documents_error_toast">Error trying to export file to documents</string>
     <string name="media_playback_low_volume_warning_toast">Media volume is low, you may not hear anything!</string>
@@ -156,14 +156,21 @@
     <string name="assistant_dialog_phone_number_validation_not_available_title">Phone number validation not available</string>
     <string name="assistant_dialog_phone_number_validation_not_available_message">Phone number validation is not available, please use email account creation process.</string>
     <string name="assistant_dialog_phone_number_validation_not_available_register_button_label">Register with an email</string>
-    <string name="assistant_account_login">Login</string>
-    <string name="assistant_scan_qr_code">Scan QR code</string>
+    <string name="assistant_account_login">Connect</string>
+    <string name="assistant_qr_scanner_prompt">Point your camera at the QR code from frantic.link</string>
+    <string name="assistant_qr_flashlight">Flashlight</string>
+    <string name="assistant_qr_enter_manually">Enter details manually</string>
+    <string name="assistant_manual_setup_intro">Enter the account details from frantic.link. If you have a setup QR code, go back and scan it instead.</string>
+    <string name="assistant_manual_setup_username">Username / Extension</string>
+    <string name="assistant_manual_setup_server">Server</string>
+    <string name="assistant_manual_setup_server_help">Prefilled with the frantic.link server.</string>
+    <string name="assistant_scan_qr_code">Scan QR Code</string>
     <string name="assistant_qr_code_invalid_toast">Invalid QR code!</string>
-    <string name="assistant_login_third_party_sip_account">Use a third party SIP account</string>
-    <string name="assistant_login_third_party_sip_account_title">Sign in to frantic.link</string>
+    <string name="assistant_login_third_party_sip_account">Manual setup</string>
+    <string name="assistant_login_third_party_sip_account_title">Manual setup</string>
     <string name="assistant_login_using_single_sign_on">Single sign on</string>
     <string name="assistant_login_cant_parse_address_toast">SIP address is invalid!</string>
-    <string name="assistant_login_address_without_username_toast">SIP address doesn\'t contains a username!</string>
+    <string name="assistant_login_address_without_username_toast">SIP address doesn\'t contain a username!</string>
     <string name="assistant_account_login_already_connected_error">Account already exists</string>
     <string name="assistant_no_account_yet">No account yet?</string>
     <string name="assistant_account_register">Register</string>
@@ -184,14 +191,14 @@
     <string name="assistant_account_register_unexpected_error">Unexpected error occurred, please try again later</string>
     <string name="assistant_account_login_forbidden_error">Wrong username or password</string>
     <string name="assistant_account_login_error">Failed to login: error code is %s</string>
-    <string name="assistant_permissions_title">Grant permissions</string>
-    <string name="assistant_permissions_grant_all_of_them">OK</string>
+    <string name="assistant_permissions_title">Allow access to get started</string>
+    <string name="assistant_permissions_grant_all_of_them">Continue</string>
     <string name="assistant_permissions_skip_permissions">Do it later</string>
-    <string name="assistant_permissions_subtitle">To fully enjoy &appName; we need you to grant us the following permissions :</string>
-    <string name="assistant_permissions_read_contacts_title"><b>Read contacts:</b> To display your contacts and find whom is using &appName;.</string>
-    <string name="assistant_permissions_post_notifications_title"><b>Post notifications:</b> To be informed when you receive a message or a call.</string>
-    <string name="assistant_permissions_record_audio_title"><b>Record audio:</b> So your correspondent can hear you and to record voice messages.</string>
-    <string name="assistant_permissions_access_camera_title"><b>Access camera:</b> To capture video during video calls and conferences.</string>
+    <string name="assistant_permissions_subtitle">&appName; asks only for what it needs to make and receive your calls.</string>
+    <string name="assistant_permissions_read_contacts_title"><b>Contacts:</b> Shows the names of your contacts when they call.</string>
+    <string name="assistant_permissions_post_notifications_title"><b>Notifications:</b> Alerts you when a call comes in, even when the app is closed.</string>
+    <string name="assistant_permissions_record_audio_title"><b>Microphone:</b> Lets the person on the call hear you.</string>
+    <string name="assistant_permissions_access_camera_title"><b>Camera:</b> Scans your setup QR code. Also used for video calls.</string>
     <string name="assistant_permissions_access_local_network_title"><b>Access local network (optional):</b> Required since Android 17 to be able to connect to a server located on the local network.</string>
     <string name="assistant_forgotten_password_title">Account recovery</string>
     <string name="assistant_forgotten_password_subtitle">Choose how to recover your account.</string>
@@ -225,12 +232,12 @@
     <string name="help_about_privacy_policy_title">Privacy policy</string>
     <string name="help_about_privacy_policy_subtitle">frantic.link does not send usage analytics.</string>
     <string name="help_about_version_title">Version</string>
-    <string name="help_about_check_for_update">Check update</string>
-    <string name="help_about_contribute_translations_title">Contribute on &appName; translation</string>
+    <string name="help_about_check_for_update">Check for updates</string>
+    <string name="help_about_contribute_translations_title">Contribute to &appName; translations</string>
     <string name="help_about_contribute_translations_subtitle">Help make the app accessible to as many people as possible.</string>
     <string name="help_about_advanced_title">Advanced</string>
     <string name="help_version_up_to_date_toast_message">Your version is up-to-date</string>
-    <string name="help_error_checking_version_toast_message">An error occurred while checking for update</string>
+    <string name="help_error_checking_version_toast_message">An error occurred while checking for updates</string>
     <string name="help_dialog_update_available_title">Update available</string>
     <string name="help_dialog_update_available_message">A new version %s is available. Do you want to update?</string>
     <string name="help_quit_title">Quit app</string>
@@ -485,7 +492,7 @@
     <string name="contacts_list_empty">No contact for the moment…</string>
     <string name="contacts_list_sip_empty">No SIP contact for the moment…</string>
     <string name="contacts_change_filter_label">Change filter</string>
-    <string name="contacts_list_favourites_title">Favourites</string>
+    <string name="contacts_list_favourites_title">Favorites</string>
     <string name="contacts_list_all_contacts_title">All contacts</string>
     <string name="contacts_list_filter_popup_see_all">See all</string>
     <string name="contacts_list_filter_popup_see_linphone_only">See &appName; contacts</string>
@@ -514,13 +521,13 @@
     <string name="contact_details_trusted_devices_count">Number of trusted devices:</string>
     <string name="contact_details_actions_title">Other actions</string>
     <string name="contact_details_edit">Edit</string>
-    <string name="contact_details_add_to_favourites">Add to favourites</string>
-    <string name="contact_details_remove_from_favourites">Remove from favourites</string>
+    <string name="contact_details_add_to_favourites">Add to favorites</string>
+    <string name="contact_details_remove_from_favourites">Remove from favorites</string>
     <string name="contact_details_share">Share</string>
     <string name="contact_details_delete">Delete</string>
     <string name="contact_sms_invite_content">Hello, join me on &appName;! You can download it for free at %s</string>
     <string name="contact_deleted_toast">Contact has been removed</string>
-    <string name="contact_details_phone_number_copied_to_clipboard_toast">Number copied into clipboard</string>
+    <string name="contact_details_phone_number_copied_to_clipboard_toast">Number copied to clipboard</string>
 
     <string name="contact_dialog_increase_trust_level_title">Increase trust level</string>
     <string name="contact_dialog_increase_trust_level_message">You\'re about to make a call to %1$s\'s device %2$s.\nDo you want to make the call?</string>
@@ -589,12 +596,12 @@
     <string name="conversation_no_media_found">No media found…</string>
     <string name="conversation_no_document_found">No document found…</string>
     <string name="conversation_end_to_end_encrypted_event_title">End-to-end encrypted conversation</string>
-    <string name="conversation_end_to_end_encrypted_event_subtitle">Messages in this conversation are end-to-end encrypted. Only your correspondent can decrypt them.</string>
+    <string name="conversation_end_to_end_encrypted_event_subtitle">Messages in this conversation are end-to-end encrypted. Only the other person can decrypt them.</string>
     <string name="conversation_end_to_end_encrypted_bottom_sheet_title">Guaranteed confidentiality</string>
-    <string name="conversation_end_to_end_encrypted_bottom_sheet_message">Thanks to end-to-end encryption technology in &appName;, messages, calls and meetings confidentiality are guaranteed. No-one can decrypt exchanged data, not even ourselves.</string>
+    <string name="conversation_end_to_end_encrypted_bottom_sheet_message">Thanks to end-to-end encryption in &appName;, your messages, calls, and meetings stay private. No one can decrypt exchanged data, not even us.</string>
     <string name="conversation_warning_unsafe_event_subtitle">Messages aren\'t end-to-end encrypted, make sure you don\'t share sensitive information!</string>
     <string name="conversation_warning_unsafe_bottom_sheet_title">Unencrypted conversation</string>
-    <string name="conversation_warning_unsafe_bottom_sheet_message">Messages exchanged in this conversation can be intercepted and read by other people than your correspondent, confidentiality is not guaranteed!</string>
+    <string name="conversation_warning_unsafe_bottom_sheet_message">Messages in this conversation can be intercepted and read by others. Privacy is not guaranteed!</string>
     <string name="conversation_warning_disabled_because_not_secured_title">This conversation is not encrypted!</string>
     <string name="conversation_warning_disabled_because_not_secured_subtitle">For your safety, this conversation was disabled.</string>
     <string name="conversation_maximum_number_of_attachments_reached">Maximum number of attachments reached!</string>
@@ -691,7 +698,7 @@
 
     <string name="conversation_forward_message_title">Forward message to…</string>
     <string name="conversation_message_forwarded_toast">Message was forwarded</string>
-    <string name="conversation_message_forward_cancelled_toast">Message forward was cancelled</string>
+    <string name="conversation_message_forward_cancelled_toast">Message forward was canceled</string>
 
     <string name="message_delivery_info_read_title">Read %s</string>
     <string name="message_delivery_info_received_title">Received %s</string>
@@ -704,7 +711,7 @@
 
     <string name="message_meeting_invitation_content_description">meeting invite:</string>
     <string name="message_meeting_invitation_updated_content_description">meeting updated:</string>
-    <string name="message_meeting_invitation_cancelled_content_description">meeting cancelled:</string>
+    <string name="message_meeting_invitation_cancelled_content_description">meeting canceled:</string>
     <string name="message_voice_message_content_description">voice message</string>
 
     <!-- Scheduled conferences -->
@@ -732,7 +739,7 @@
     <string name="meeting_info_not_found_toast">Meeting cannot be found!</string>
     <string name="meeting_schedule_description_title">Description</string>
     <string name="meeting_schedule_edit_title">Edit meeting</string>
-    <string name="meeting_schedule_notify_cancel_dialog_title">Meeting will be cancelled</string>
+    <string name="meeting_schedule_notify_cancel_dialog_title">Meeting will be canceled</string>
     <string name="meeting_schedule_notify_cancel_dialog_message">Do you want to send a notification to all participants?</string>
     <string name="meeting_schedule_delete_dialog_title">Delete meeting?</string>
     <string name="meeting_schedule_delete_dialog_message">This meeting will only be removed from this device meetings list.</string>
@@ -740,14 +747,14 @@
     <string name="meeting_delete_action_label">Delete meeting</string>
     <string name="meeting_info_created_toast">Meeting has been created</string>
     <string name="meeting_info_updated_toast">Meeting has been updated</string>
-    <string name="meeting_info_cancelled_toast">Meeting has been cancelled</string>
-    <string name="meeting_info_cancelled">Meeting cancelled</string>
+    <string name="meeting_info_cancelled_toast">Meeting has been canceled</string>
+    <string name="meeting_info_cancelled">Meeting canceled</string>
     <string name="meeting_failed_to_schedule_toast">Failed to schedule meeting!</string>
     <string name="meeting_failed_to_edit_schedule_toast">Failed to edit meeting!</string>
     <string name="meeting_schedule_mandatory_field_not_filled_toast">Please fill the title and select at least one participant</string>
     <string name="meeting_failed_to_send_invites_toast">Failed to send all invites to meeting!</string>
     <string name="meeting_failed_to_send_part_of_invites_toast">Failed to send invites to some participants of the meeting!</string>
-    <string name="meeting_address_copied_to_clipboard_toast">Meeting address copied into clipboard</string>
+    <string name="meeting_address_copied_to_clipboard_toast">Meeting address copied to clipboard</string>
 
     <string name="meeting_waiting_room_join">Join</string>
     <string name="meeting_waiting_room_cancel">Cancel</string>
@@ -760,7 +767,7 @@
     <string name="call_audio_incoming">Incoming call</string>
     <string name="call_video_incoming">Incoming video call</string>
     <string name="call_locally_ended">You have ended the call</string>
-    <string name="call_remotely_ended">Correspondent has ended the call</string>
+    <string name="call_remotely_ended">The other party ended the call</string>
     <string name="call_audio_incoming_for_account">Incoming call for %s</string>
     <string name="call_video_incoming_for_account">Incoming video call for %s</string>
     <string name="call_transfer_current_call_title">Transfer %s to…</string>
@@ -810,10 +817,10 @@
     <string name="call_camera_permission_not_granted_toast">Camera permission declined!</string>
 
     <string name="call_dialog_zrtp_validate_trust_title">Validate the device</string>
-    <string name="call_dialog_zrtp_validate_trust_message">For your safety, we need to authenticate your correspondent device.\nPlease exchange your codes:</string>
-    <string name="call_dialog_zrtp_validate_trust_warning_message">For your safety, we need to re-authenticate your correspondent device.\nPlease re-exchange your codes:</string>
+    <string name="call_dialog_zrtp_validate_trust_message">For your security, please verify the other party\'s device.\nExchange these codes:</string>
+    <string name="call_dialog_zrtp_validate_trust_warning_message">For your security, please re-verify the other party\'s device.\nExchange these codes again:</string>
     <string name="call_dialog_zrtp_validate_trust_local_code_label">Your code:</string>
-    <string name="call_dialog_zrtp_validate_trust_remote_code_label">Correspondent code:</string>
+    <string name="call_dialog_zrtp_validate_trust_remote_code_label">Other party\'s code:</string>
     <string name="call_dialog_zrtp_validate_trust_letters_do_not_match">Nothing matches</string>
     <string name="call_dialog_zrtp_security_alert_title">Security alert</string>
     <string name="call_dialog_zrtp_security_alert_try_again">Try again</string>
@@ -953,12 +960,12 @@
 
     <!-- Keep <u></u> in the following strings translations! -->
     <string name="welcome_carousel_skip"><u>Skip</u></string>
-    <string name="assistant_forgotten_password"><u>Forgotten or unknown password?</u></string>
+    <string name="assistant_forgotten_password"><u>Forgot your password?</u></string>
     <string name="call_zrtp_sas_validation_skip"><u>Skip</u></string>
 
     <!-- Keep <b></b> in the following strings translations! -->
     <string name="conversation_message_meeting_updated_label"><b>Meeting has been updated</b></string>
-    <string name="conversation_message_meeting_cancelled_label"><b>Meeting has been cancelled!</b></string>
+    <string name="conversation_message_meeting_cancelled_label"><b>Meeting has been canceled!</b></string>
 
     <!-- Content description for accessibility -->
     <string name="content_description_trusted_contact_icon">Contact is trusted</string>

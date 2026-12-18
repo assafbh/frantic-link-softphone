@@ -45,7 +45,7 @@ import org.linphone.utils.AppUtils
 class WelcomeActivity : GenericActivity() {
     companion object {
         private const val TAG = "[Welcome Activity]"
-        private const val PAGES = 3
+        private const val PAGES = 1
     }
 
     private lateinit var binding: WelcomeActivityBinding
@@ -74,7 +74,9 @@ class WelcomeActivity : GenericActivity() {
         val pagerAdapter = ScreenSlidePagerAdapter(this)
         viewPager.adapter = pagerAdapter
 
-        binding.dotsIndicator.attachTo(viewPager)
+        binding.dotsIndicator.visibility = View.GONE
+        binding.skip.visibility = View.GONE
+        binding.next.text = AppUtils.getString(R.string.assistant_permissions_grant_all_of_them)
 
         binding.setSkipClickListener {
             Log.i("$TAG User clicked on 'skip' button, going to Assistant")
