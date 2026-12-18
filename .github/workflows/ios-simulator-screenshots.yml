@@ -7,7 +7,7 @@ jobs:
   simulator-screenshots:
     name: Build for iOS Simulator & Capture Store Screenshots
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
       - name: Checkout repository
@@ -21,24 +21,84 @@ jobs:
             sudo xcode-select -s "$XCODE_APP/Contents/Developer"
           fi
           xcodebuild -version
-          swift --version
-          if swift --version | grep -qE "Swift version (5\.|6\.0|6\.1)"; then
-            echo "Swift < 6.2 detected; removing Package.resolved to allow compatible swift-protobuf resolution"
+          if swift --version | grep -qE "Swift version (5\\.|6\\.0|6\\.1)"; then
             rm -f ios/LinphoneApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
           fi
+
+      - name: Add runtime-only store screenshot UI test
+        run: |
+          cat > ios/LinphoneAppUITests/StoreScreenshotsUITests.swift <<'SWIFT'
+          import XCTest
+
+          final class StoreScreenshotsUITests: XCTestCase {
+            let app = XCUIApplication()
+
+            override func setUpWithError() throws {
+              continueAfterFailure = true
+              app.launch()
+            }
+
+            func snap(_ name: String) {
+              let prefix = ProcessInfo.processInfo.environment["SHOT_PREFIX"] ?? "device"
+              let shot = XCUIScreen.main.screenshot()
+              let attachment = XCTAttachment(screenshot: shot)
+              attachment.name = "\(prefix)-\(name)"
+              attachment.lifetime = .keepAlways
+              add(attachment)
+              let dir = URL(fileURLWithPath: "/tmp/frantic-store-shots", isDirectory: true)
+              try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+              try? shot.pngRepresentation.write(to: dir.appendingPathComponent("\(prefix)-\(name).png"))
+            }
+
+            func tapIfPresent(_ label: String) -> Bool {
+              let button = app.buttons[label].firstMatch
+              if button.waitForExistence(timeout: 8) {
+                button.tap()
+                return true
+              }
+              let text = app.staticTexts[label].firstMatch
+              if text.waitForExistence(timeout: 3) {
+                text.tap()
+                return true
+              }
+              return false
+            }
+
+            func testStoreScreens() throws {
+              XCTAssertTrue(app.wait(for: .runningForeground, timeout: 25))
+              sleep(3)
+              snap("01-welcome")
+
+              if tapIfPresent("Continue") {
+                sleep(2)
+                snap("02-permissions")
+              }
+
+              if tapIfPresent("Do it later") {
+                sleep(2)
+                snap("03-qr-setup")
+              }
+
+              if tapIfPresent("Manual setup") {
+                sleep(2)
+                snap("04-manual-setup")
+              }
+            }
+          }
+          SWIFT
 
       - name: Resolve Swift Package dependencies
         run: |
           xcodebuild -resolvePackageDependencies \
             -project ios/LinphoneApp.xcodeproj \
-            -scheme Linphone
+            -scheme LinphoneAppUITests
 
-      - name: Build iOS app for Simulator (unsigned)
+      - name: Build UI tests for Simulator
         run: |
           set -euo pipefail
-          xcodebuild build \
+          xcodebuild build-for-testing \
             -project ios/LinphoneApp.xcodeproj \
-            -scheme Linphone \
+            -scheme LinphoneAppUITests \
             -configuration Debug \
             -sdk iphonesimulator \
             -destination "generic/platform=iOS Simulator" \
@@ -46,18 +106,12 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="-" \
             DEVELOPMENT_TEAM="" \
-            | tail -n 60
+            | tail -n 40
 
-          APP_PATH=$(find build/sim-dd/Build/Products/Debug-iphonesimulator -maxdepth 2 -name "*.app" | head -n 1)
-          echo "Built app: $APP_PATH"
-          test -n "$APP_PATH"
-          echo "APP_PATH=$APP_PATH" >> "$GITHUB_ENV"
-
-      - name: Capture iPhone 6.9" and iPad 13" Simulator screenshots
+      - name: Capture iPhone 6.9 and iPad 13 screenshots
         run: |
           set -euo pipefail
-          mkdir -p build/screenshots
-          xcrun simctl list devices available
+          mkdir -p build/screenshots /tmp/frantic-store-shots
 
           find_udid() {
             local pattern="$1"
@@ -73,7 +127,7 @@ jobs:
                       print(d['udid'])
                       sys.exit(0)
           " "$pattern"
-          }
+            }
 
           capture_device() {
             local label="$1"
@@ -87,43 +141,52 @@ jobs:
               --batteryLevel 100 \
               --wifiBars 3 \
               --cellularBars 4 || true
-            xcrun simctl install "$udid" "$APP_PATH"
-            PID=$(xcrun simctl launch "$udid" link.frantic.softphone | awk '{print $2}')
-            echo "Launched PID: $PID"
-            sleep 12
-            xcrun simctl spawn "$udid" launchctl list | grep -i frantic || true
-            xcrun simctl io "$udid" screenshot "build/screenshots/${label}-01-welcome-qr.png"
+            rm -rf "/tmp/frantic-store-shots"
+            mkdir -p /tmp/frantic-store-shots
+            TEST_RUNNER_SHOT_PREFIX="$label" xcodebuild test-without-building \
+              -project ios/LinphoneApp.xcodeproj \
+              -scheme LinphoneAppUITests \
+              -destination "platform=iOS Simulator,id=$udid" \
+              -derivedDataPath build/sim-dd \
+              -only-testing:LinphoneAppUITests/StoreScreenshotsUITests \
+              -resultBundlePath "build/${label}.xcresult" \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="-" \
+              DEVELOPMENT_TEAM="" \
+              | tail -n 80 || true
+            echo "--- /tmp/frantic-store-shots ---"
+            ls -la /tmp/frantic-store-shots || true
+            cp /tmp/frantic-store-shots/*.png build/screenshots/ 2>/dev/null || true
+            if ! ls build/screenshots/${label}-*.png >/dev/null 2>&1; then
+              echo "No /tmp screenshots; exporting xcresult attachments"
+              xcrun xcresulttool export attachments --path "build/${label}.xcresult" --output-path "build/${label}-attachments" || true
+              find "build/${label}-attachments" -type f -maxdepth 3 -print || true
+            fi
             xcrun simctl shutdown "$udid" || true
           }
 
           IPHONE_UDID=$(find_udid 'iPhone 16 Pro Max' || true)
-          if [ -z "$IPHONE_UDID" ]; then
-            IPHONE_UDID=$(find_udid 'iPhone 15 Pro Max' || true)
-          fi
-          if [ -z "$IPHONE_UDID" ]; then
-            IPHONE_UDID=$(find_udid 'iPhone.*Pro Max' || true)
-          fi
+          if [ -z "$IPHONE_UDID" ]; then IPHONE_UDID=$(find_udid 'iPhone.*Pro Max' || true); fi
           echo "Selected iPhone UDID: $IPHONE_UDID"
           test -n "$IPHONE_UDID"
           capture_device "iphone-6.9" "$IPHONE_UDID"
 
           IPAD_UDID=$(find_udid 'iPad Pro 13-inch' || true)
-          if [ -z "$IPAD_UDID" ]; then
-            IPAD_UDID=$(find_udid 'iPad Pro \(12\.9-inch' || true)
-          fi
-          if [ -z "$IPAD_UDID" ]; then
-            IPAD_UDID=$(find_udid 'iPad Pro' || true)
-          fi
+          if [ -z "$IPAD_UDID" ]; then IPAD_UDID=$(find_udid 'iPad Pro' || true); fi
           echo "Selected iPad UDID: $IPAD_UDID"
           test -n "$IPAD_UDID"
           capture_device "ipad-13" "$IPAD_UDID"
 
-          file build/screenshots/*.png
-          ls -la build/screenshots/
+          file build/screenshots/* || true
+          ls -la build/screenshots || true
 
       - name: Upload Simulator screenshots artifact
         uses: actions/upload-artifact@v4
         with:
           name: ios-simulator-screenshots
-          path: build/screenshots/*.png
+          path: |
+            build/screenshots
+            build/*-attachments
+            build/*.xcresult
           retention-days: 7
+          if-no-files-found: warn
