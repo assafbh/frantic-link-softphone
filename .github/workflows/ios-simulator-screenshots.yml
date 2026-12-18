@@ -21,71 +21,14 @@ jobs:
             sudo xcode-select -s "$XCODE_APP/Contents/Developer"
           fi
           xcodebuild -version
-          if swift --version | grep -qE "Swift version (5\\.|6\\.0|6\\.1)"; then
+          if swift --version | grep -qE "Swift version (5\.|6\.0|6\.1)"; then
             rm -f ios/LinphoneApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
           fi
 
       - name: Add runtime-only store screenshot UI test
         run: |
-          cat > ios/LinphoneAppUITests/StoreScreenshotsUITests.swift <<'SWIFT'
-          import XCTest
-
-          final class StoreScreenshotsUITests: XCTestCase {
-            let app = XCUIApplication()
-
-            override func setUpWithError() throws {
-              continueAfterFailure = true
-              app.launch()
-            }
-
-            func snap(_ name: String) {
-              let prefix = ProcessInfo.processInfo.environment["SHOT_PREFIX"] ?? "device"
-              let shot = XCUIScreen.main.screenshot()
-              let attachment = XCTAttachment(screenshot: shot)
-              attachment.name = "\(prefix)-\(name)"
-              attachment.lifetime = .keepAlways
-              add(attachment)
-              let dir = URL(fileURLWithPath: "/tmp/frantic-store-shots", isDirectory: true)
-              try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-              try? shot.pngRepresentation.write(to: dir.appendingPathComponent("\(prefix)-\(name).png"))
-            }
-
-            func tapIfPresent(_ label: String) -> Bool {
-              let button = app.buttons[label].firstMatch
-              if button.waitForExistence(timeout: 8) {
-                button.tap()
-                return true
-              }
-              let text = app.staticTexts[label].firstMatch
-              if text.waitForExistence(timeout: 3) {
-                text.tap()
-                return true
-              }
-              return false
-            }
-
-            func testStoreScreens() throws {
-              XCTAssertTrue(app.wait(for: .runningForeground, timeout: 25))
-              sleep(3)
-              snap("01-welcome")
-
-              if tapIfPresent("Continue") {
-                sleep(2)
-                snap("02-permissions")
-              }
-
-              if tapIfPresent("Do it later") {
-                sleep(2)
-                snap("03-qr-setup")
-              }
-
-              if tapIfPresent("Manual setup") {
-                sleep(2)
-                snap("04-manual-setup")
-              }
-            }
-          }
-          SWIFT
+          echo 'aW1wb3J0IFhDVGVzdAoKZmluYWwgY2xhc3MgU3RvcmVTY3JlZW5zaG90c1VJVGVzdHM6IFhDVGVzdENhc2UgewogICAgbGV0IGFwcCA9IFhDVUlBcHBsaWNhdGlvbigpCgogICAgb3ZlcnJpZGUgZnVuYyBzZXRVcFdpdGhFcnJvcigpIHRocm93cyB7CiAgICAgICAgY29udGludWVBZnRlckZhaWx1cmUgPSB0cnVlCiAgICAgICAgYXBwLmxhdW5jaCgpCiAgICB9CgogICAgZnVuYyBzbmFwKF8gbmFtZTogU3RyaW5nKSB7CiAgICAgICAgbGV0IHByZWZpeCA9IFByb2Nlc3NJbmZvLnByb2Nlc3NJbmZvLmVudmlyb25tZW50WyJTSE9UX1BSRUZJWCJdID8/ICJkZXZpY2UiCiAgICAgICAgbGV0IHNob3QgPSBYQ1VJU2NyZWVuLm1haW4uc2NyZWVuc2hvdCgpCiAgICAgICAgbGV0IGF0dGFjaG1lbnQgPSBYQ1RBdHRhY2htZW50KHNjcmVlbnNob3Q6IHNob3QpCiAgICAgICAgYXR0YWNobWVudC5uYW1lID0gIlwocHJlZml4KS1cKG5hbWUpIgogICAgICAgIGF0dGFjaG1lbnQubGlmZXRpbWUgPSAua2VlcEFsd2F5cwogICAgICAgIGFkZChhdHRhY2htZW50KQogICAgICAgIGxldCBkaXIgPSBVUkwoZmlsZVVSTFdpdGhQYXRoOiAiL3RtcC9mcmFudGljLXN0b3JlLXNob3RzIiwgaXNEaXJlY3Rvcnk6IHRydWUpCiAgICAgICAgdHJ5PyBGaWxlTWFuYWdlci5kZWZhdWx0LmNyZWF0ZURpcmVjdG9yeShhdDogZGlyLCB3aXRoSW50ZXJtZWRpYXRlRGlyZWN0b3JpZXM6IHRydWUpCiAgICAgICAgdHJ5PyBzaG90LnBuZ1JlcHJlc2VudGF0aW9uLndyaXRlKHRvOiBkaXIuYXBwZW5kaW5nUGF0aENvbXBvbmVudCgiXChwcmVmaXgpLVwobmFtZSkucG5nIikpCiAgICB9CgogICAgZnVuYyB0YXBJZlByZXNlbnQoXyBsYWJlbDogU3RyaW5nKSAtPiBCb29sIHsKICAgICAgICBsZXQgYnV0dG9uID0gYXBwLmJ1dHRvbnNbbGFiZWxdLmZpcnN0TWF0Y2gKICAgICAgICBpZiBidXR0b24ud2FpdEZvckV4aXN0ZW5jZSh0aW1lb3V0OiA4KSB7CiAgICAgICAgICAgIGJ1dHRvbi50YXAoKQogICAgICAgICAgICByZXR1cm4gdHJ1ZQogICAgICAgIH0KICAgICAgICBsZXQgdGV4dCA9IGFwcC5zdGF0aWNUZXh0c1tsYWJlbF0uZmlyc3RNYXRjaAogICAgICAgIGlmIHRleHQud2FpdEZvckV4aXN0ZW5jZSh0aW1lb3V0OiAzKSB7CiAgICAgICAgICAgIHRleHQudGFwKCkKICAgICAgICAgICAgcmV0dXJuIHRydWUKICAgICAgICB9CiAgICAgICAgcmV0dXJuIGZhbHNlCiAgICB9CgogICAgZnVuYyB0ZXN0U3RvcmVTY3JlZW5zKCkgdGhyb3dzIHsKICAgICAgICBYQ1RBc3NlcnRUcnVlKGFwcC53YWl0KGZvcjogLnJ1bm5pbmdGb3JlZ3JvdW5kLCB0aW1lb3V0OiAyNSkpCiAgICAgICAgc2xlZXAoMykKICAgICAgICBzbmFwKCIwMS13ZWxjb21lIikKCiAgICAgICAgaWYgdGFwSWZQcmVzZW50KCJDb250aW51ZSIpIHsKICAgICAgICAgICAgc2xlZXAoMikKICAgICAgICAgICAgc25hcCgiMDItcGVybWlzc2lvbnMiKQogICAgICAgIH0KCiAgICAgICAgaWYgdGFwSWZQcmVzZW50KCJEbyBpdCBsYXRlciIpIHsKICAgICAgICAgICAgc2xlZXAoMikKICAgICAgICAgICAgc25hcCgiMDMtcXItc2V0dXAiKQogICAgICAgIH0KCiAgICAgICAgaWYgdGFwSWZQcmVzZW50KCJNYW51YWwgc2V0dXAiKSB7CiAgICAgICAgICAgIHNsZWVwKDIpCiAgICAgICAgICAgIHNuYXAoIjA0LW1hbnVhbC1zZXR1cCIpCiAgICAgICAgfQogICAgfQp9Cg==' | base64 --decode > ios/LinphoneAppUITests/StoreScreenshotsUITests.swift
+          head -n 5 ios/LinphoneAppUITests/StoreScreenshotsUITests.swift
 
       - name: Resolve Swift Package dependencies
         run: |
@@ -127,7 +70,7 @@ jobs:
                       print(d['udid'])
                       sys.exit(0)
           " "$pattern"
-            }
+          }
 
           capture_device() {
             local label="$1"
@@ -141,7 +84,7 @@ jobs:
               --batteryLevel 100 \
               --wifiBars 3 \
               --cellularBars 4 || true
-            rm -rf "/tmp/frantic-store-shots"
+            rm -rf /tmp/frantic-store-shots
             mkdir -p /tmp/frantic-store-shots
             TEST_RUNNER_SHOT_PREFIX="$label" xcodebuild test-without-building \
               -project ios/LinphoneApp.xcodeproj \
@@ -153,14 +96,14 @@ jobs:
               CODE_SIGNING_REQUIRED=NO \
               CODE_SIGN_IDENTITY="-" \
               DEVELOPMENT_TEAM="" \
-              | tail -n 80 || true
+              | tail -n 100 || true
             echo "--- /tmp/frantic-store-shots ---"
             ls -la /tmp/frantic-store-shots || true
             cp /tmp/frantic-store-shots/*.png build/screenshots/ 2>/dev/null || true
             if ! ls build/screenshots/${label}-*.png >/dev/null 2>&1; then
               echo "No /tmp screenshots; exporting xcresult attachments"
               xcrun xcresulttool export attachments --path "build/${label}.xcresult" --output-path "build/${label}-attachments" || true
-              find "build/${label}-attachments" -type f -maxdepth 3 -print || true
+              find "build/${label}-attachments" -type f -print || true
             fi
             xcrun simctl shutdown "$udid" || true
           }
