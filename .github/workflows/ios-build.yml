@@ -167,7 +167,11 @@ jobs:
             --type ios \
             --file "$IPA_PATH" \
             --apiKey "$ASC_API_KEY_ID" \
-            --apiIssuer "$ASC_API_ISSUER_ID"
+            --apiIssuer "$ASC_API_ISSUER_ID" 2>&1 | tee build/altool.log
+          if grep -qE "ERROR:|Validation failed" build/altool.log; then
+            echo "altool reported an upload/validation error!"
+            exit 1
+          fi
 
       - name: Clean up signing assets
         if: always()
