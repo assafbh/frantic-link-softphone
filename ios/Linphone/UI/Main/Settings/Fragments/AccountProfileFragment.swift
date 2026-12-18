@@ -623,18 +623,13 @@ struct AccountProfileFragment: View {
 				}
 				
 				if self.isShowLogoutPopup {
-					let localizedString = NSLocalizedString("manage_account_dialog_remove_account_message", comment: "")
-					
-					let components = localizedString.components(separatedBy: " ")
-					let textPart = components.dropLast().joined(separator: " ")
-					
-					let contentPopup1 = Text(textPart + " ")
-					let contentPopup2 = Text("[https://sip.linphone.org](https://sip.linphone.org)").underline()
+					// frantic.link: show the localized message as-is (it points to https://frantic.link).
+					let contentPopup1 = Text("manage_account_dialog_remove_account_message")
 					
 					PopupView(
 						isShowPopup: $isShowLogoutPopup,
 						title: Text("manage_account_dialog_remove_account_title"),
-						content: contentPopup1 + contentPopup2,
+						content: contentPopup1,
 						titleFirstButton: nil,
 						actionFirstButton: {},
 						titleSecondButton: Text("manage_account_delete"),

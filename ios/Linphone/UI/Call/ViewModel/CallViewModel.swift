@@ -263,7 +263,7 @@ class CallViewModel: ObservableObject {
 
 	private func postEarpieceEnforcementNotification() {
 		let content = UNMutableNotificationContent()
-		content.title = "Linphone"
+		content.title = "frantic.link"
 		content.body = String(localized: "notification_earpiece_enforcement_message")
 		content.sound = .default
 

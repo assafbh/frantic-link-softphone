@@ -1,10 +1,10 @@
-"[linphone.org/contact](https://linphone.org/contact)" = "[linphone.org/contact](https://linphone.org/contact)";
+"[linphone.org/contact](https://linphone.org/contact)" = "[frantic.link](https://frantic.link)";
 "*" = "*";
 "**%@**" = "**%@**";
 "#" = "#";
 "%@" = "%@";
 "%lld" = "%lld";
-"[https://sip.linphone.org](https://sip.linphone.org)" = "[https://sip.linphone.org](https://sip.linphone.org)";
+"[https://sip.linphone.org](https://sip.linphone.org)" = "[https://frantic.link](https://frantic.link)";
 ": %@" = ": %@";
 "notification_earpiece_enforcement_message" = "Use apenas o auricular. As outras saídas de áudio estão desativadas.";
 "account_settings_avpf_title" = "AVPF";

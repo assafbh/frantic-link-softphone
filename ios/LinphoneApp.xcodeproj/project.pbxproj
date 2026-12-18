@@ -2411,7 +2411,7 @@
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = linphoneExtension/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = linphoneExtension;
+				INFOPLIST_KEY_CFBundleDisplayName = "frantic.link";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -2447,7 +2447,7 @@
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = linphoneExtension/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = linphoneExtension;
+				INFOPLIST_KEY_CFBundleDisplayName = "frantic.link";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (

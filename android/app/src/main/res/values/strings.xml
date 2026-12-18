@@ -29,7 +29,7 @@
     <string name="emoji_tear" translatable="false">😢</string>
 
     <string name="help_about_open_source_licenses_title" translatable="false">GNU General Public License v3.0</string>
-    <string name="help_about_open_source_licenses_subtitle" translatable="false">© Belledonne Communications 2010-2025</string>
+    <string name="help_about_open_source_licenses_subtitle" translatable="false">© Frantic, LLC</string>
     <string name="help_advanced_send_debug_logs_email_address" translatable="false"></string>
 
     <string name="website_contact_url" translatable="false">https://frantic.link</string>

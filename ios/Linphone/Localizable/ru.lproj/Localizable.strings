@@ -235,7 +235,7 @@
 "manage_account_device_last_connection" = "Последнее соединение:";
 "manage_account_device_remove" = "Удалить";
 "manage_account_devices_title" = "Устройства";
-"manage_account_dialog_remove_account_message" = "Если вы хотите удалить свою учетную запись навсегда, перейдите по ссылке: https://sip.linphone.org";
+"manage_account_dialog_remove_account_message" = "Если вы хотите удалить свою учетную запись навсегда, перейдите по ссылке: https://frantic.link";
 "manage_account_dialog_remove_account_title" = "Выйти из своего аккаунта?";
 "manage_account_edit_picture" = "Редактировать изображение";
 "manage_account_international_prefix" = "Международный префикс";
@@ -365,7 +365,7 @@
 "conversation_end_to_end_encrypted_event_subtitle" = "Сообщения в этой беседе зашифрованы end-to-end шифрованием. Расшифровать их может только ваш собеседник.";
 "authentication_id" = "Идентификатор аутентификации (если отличается)";
 "settings_contacts_ldap_search_filter_title" = "База поиска (не может быть пустой)";
-"[linphone.org/contact](https://linphone.org/contact)" = "[linphone.org/contact](https://linphone.org/contact)";
+"[linphone.org/contact](https://linphone.org/contact)" = "[frantic.link](https://frantic.link)";
 "*" = "*";
 "**%@**" = "**%@**";
 "#" = "#";
@@ -393,7 +393,7 @@
 "assistant_invalid_uri_toast" = "Неверный URI";
 "assistant_permissions_read_contacts_title" = "**Доступ к контактам:** Чтобы отображать ваши контакты и находить тех, кто использует %@.";
 ": %@" = ": %@";
-"[https://sip.linphone.org](https://sip.linphone.org)" = "[https://sip.linphone.org](https://sip.linphone.org)";
+"[https://sip.linphone.org](https://sip.linphone.org)" = "[https://frantic.link](https://frantic.link)";
 "4" = "4";
 "account_settings_dialog_invalid_password_message" = "Не удалось подключиться, поскольку данные авторизации отсутствуют или неверны для аккаунта\n%@.\n\nВы можете ввести пароль снова или проверить настройки аккаунта.";
 "assistant_dialog_general_terms_and_privacy_policy_message" = "Продолжая, вы принимаете наше %@ и %@.";

@@ -1,7 +1,7 @@
 "account_settings_audio_video_conference_factory_uri_title" = "Audio/video kokous, tehdas URI";
 "account_settings_dialog_invalid_password_title" = "Todennus tarvitaan";
 ": %@" = ": %@";
-"[linphone.org/contact](https://linphone.org/contact)" = "[linphone.org/contact](https://linphone.org/contact)";
+"[linphone.org/contact](https://linphone.org/contact)" = "[frantic.link](https://frantic.link)";
 "*" = "*";
 "**%@**" = "**%@**";
 "#" = "#";
@@ -29,4 +29,4 @@
 "account_settings_avpf_title" = "AVPF";
 "notification_earpiece_enforcement_message" = "Käytä vain kuuloketta. Muut äänilähdöt on poistettu käytöstä.";
 "ZRTP" = "ZRTP";
-"[https://sip.linphone.org](https://sip.linphone.org)" = "[https://sip.linphone.org](https://sip.linphone.org)";
+"[https://sip.linphone.org](https://sip.linphone.org)" = "[https://frantic.link](https://frantic.link)";

@@ -6,8 +6,8 @@
 
 "" = "";
 ": %@" = ": %@";
-"[https://sip.linphone.org](https://sip.linphone.org)" = "[https://sip.linphone.org](https://sip.linphone.org)";
-"[linphone.org/contact](https://linphone.org/contact)" = "[linphone.org/contact](https://linphone.org/contact)";
+"[https://sip.linphone.org](https://sip.linphone.org)" = "[https://frantic.link](https://frantic.link)";
+"[linphone.org/contact](https://linphone.org/contact)" = "[frantic.link](https://frantic.link)";
 "*" = "*";
 "**%@**" = "**%@**";
 "#" = "#";
@@ -100,7 +100,7 @@
 "assistant_third_party_sip_account_create_linphone_account" = "I prefer to create an account";
 "assistant_third_party_sip_account_warning_explanation" = "Some features require a %@ account, such as group messaging, video conferences…\n\nThese features are hidden when you register with a third party SIP account.\n\nTo enable it in a commercial project, please contact us.";
 "assistant_third_party_sip_account_warning_ok" = "I understand";
-"assistant_web_platform_link" = "subscribe.linphone.org";
+"assistant_web_platform_link" = "frantic.link";
 "authentication_id" = "Authentication ID (if different)";
 "bottom_navigation_calls_label" = "Calls";
 "bottom_navigation_contacts_label" = "Contacts";
@@ -240,7 +240,7 @@
 "conversation_message_content_deleted_label" = "This message has been deleted";
 "conversation_message_content_deleted_by_us_label" = "You have deleted this message";
 "conversation_message_deleted_toast" = "Message has been deleted";
-"conversation_end_to_end_encrypted_bottom_sheet_link" = "https://linphone.org/en/features/#security";
+"conversation_end_to_end_encrypted_bottom_sheet_link" = "https://frantic.link";
 "conversation_end_to_end_encrypted_event_title" = "End-to-end encrypted conversation";
 "conversation_end_to_end_encrypted_event_subtitle" = "Messages in this conversation are end-to-end encrypted. Only the other person can decrypt them.";
 "conversation_end_to_end_encrypted_bottom_sheet_title" = "Guaranteed confidentiality";
@@ -357,7 +357,7 @@
 "help_about_advanced_title" = "Advanced";
 "help_about_check_for_update" = "Check update";
 "help_about_contribute_translations_title" = "Contribute to translations";
-"help_about_open_source_licenses_subtitle" = "© Belledonne Communications 2010-2024";
+"help_about_open_source_licenses_subtitle" = "© Frantic, LLC";
 "help_about_open_source_licenses_title" = "GNU General Public License v3.0";
 "help_about_privacy_policy_subtitle" = "What information frantic.link collects and uses";
 "help_about_privacy_policy_title" = "Privacy policy";
@@ -408,7 +408,7 @@
 "manage_account_device_remove" = "Remove";
 "manage_account_devices_title" = "Devices";
 "manage_account_dialog_international_prefix_help_message" = "Pick your country so frantic.link can match your contacts.";
-"manage_account_dialog_remove_account_message" = "If you wish to delete your account permanently, go to: https://sip.linphone.org";
+"manage_account_dialog_remove_account_message" = "If you wish to delete your account permanently, go to: https://frantic.link";
 "manage_account_dialog_remove_account_title" = "Sign out of your account?";
 "manage_account_outbound_proxy" = "Outbound SIP Proxy";
 "manage_account_dialog_outbound_proxy_help_message" = "If this field is filled, the outbound proxy will be enabled automatically. Leave it empty to disable it.";
@@ -614,7 +614,7 @@
 "sip_address_copied_to_clipboard_toast" = "SIP address copied to clipboard";
 "sip_address_display_name" = "Display name";
 "sip_address_domain" = "Domain";
-"sip.linphone.org" = "sip.linphone.org";
+"sip.linphone.org" = "sip.frantic.link";
 "SRTP" = "SRTP";
 "start" = "Start";
 "TCP" = "TCP";
@@ -631,15 +631,15 @@
 "username_error" = "Username error";
 "Voicemail" = "Voicemail";
 "New message" = "New message";
-"web_platform_forgotten_password_url" = "https://subscribe.linphone.org/";
-"web_platform_register_email_url" = "https://subscribe.linphone.org/register/email";
-"website_contact_url" = "https://linphone.org/contact";
-"website_download_url" = "https://linphone.org/linphone-softphone";
-"website_open_source_licences_usage_url" = "https://wiki.linphone.org/xwiki/wiki/public/view/Linphone/Third%20party%20components%20/";
-"website_user_guide_url" = "https://linphone.org/en/docs/";
-"website_privacy_policy_url" = "https://linphone.org/en/privacy-policy";
-"website_terms_and_conditions_url" = "https://www.linphone.org/en/terms-of-use";
-"website_translate_weblate_url" = "https://weblate.linphone.org/";
+"web_platform_forgotten_password_url" = "https://frantic.link/";
+"web_platform_register_email_url" = "https://frantic.link/";
+"website_contact_url" = "https://frantic.link";
+"website_download_url" = "https://frantic.link";
+"website_open_source_licences_usage_url" = "https://www.gnu.org/licenses/gpl-3.0.html";
+"website_user_guide_url" = "https://github.com/assafbh/frantic-link-softphone";
+"website_privacy_policy_url" = "https://frantic.link";
+"website_terms_and_conditions_url" = "https://frantic.link";
+"website_translate_weblate_url" = "https://frantic.link";
 "welcome_carousel_skip" = "Skip";
 "welcome_page_1_message" = "Your business phone, ready anywhere.";
 "welcome_page_2_message" = "Your business phone, ready anywhere.";

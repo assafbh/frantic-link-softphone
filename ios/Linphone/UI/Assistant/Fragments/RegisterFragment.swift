@@ -293,7 +293,7 @@ struct RegisterFragment: View {
 					.frame(maxWidth: .infinity, alignment: .center)
 				
 				Button(action: {
-					UIApplication.shared.open(URL(string: "https://subscribe.linphone.org/register/email")!)
+					UIApplication.shared.open(URL(string: "https://frantic.link")!)
 				}, label: {
 					Text("assistant_web_platform_link")
 						.default_text_style_orange_600(styleSize: 15)
