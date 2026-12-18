@@ -96,7 +96,7 @@ class Coordinator: NSObject, AVCaptureMetadataOutputObjectsDelegate {
 				switch outcome {
 				case .added:
 					self.scanResult = "Account added"
-					ToastViewModel.shared.show("Account added", duration: 3.0)
+					ToastViewModel.shared.show("Success_account_added", duration: 3.0)
 					// Leave the scanner so the logged-in app shows.
 					self.coreContext.codeScannerIsOpen = false
 				case .failed(let message):
