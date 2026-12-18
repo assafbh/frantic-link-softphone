@@ -27,12 +27,10 @@ struct SplashScreen: View {
 			Color.white
 				.ignoresSafeArea()
 
-			Image("linphone")
+			Image("frantic-brand-icon")
 				.resizable()
-				.renderingMode(.template)
 				.aspectRatio(contentMode: .fit)
-				.frame(width: 240, height: 128)
-				.foregroundColor(ThemeManager.shared.currentTheme.main500)
+				.frame(width: 128, height: 128)
 
 			ProgressView()
 				.controlSize(.small)

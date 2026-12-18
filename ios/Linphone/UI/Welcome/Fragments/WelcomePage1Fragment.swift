@@ -26,10 +26,9 @@ struct WelcomePage1Fragment: View {
 		VStack {
 			Spacer()
 			VStack {
-				Image("linphone")
-					.renderingMode(.template)
+				Image("frantic-brand-icon")
 					.resizable()
-					.foregroundStyle(Color.orangeMain500)
+					.scaledToFit()
 					.frame(width: 100, height: 100)
 				Text(Bundle.main.displayName)
 					.welcome_text_style_gray_800(styleSize: 30)
