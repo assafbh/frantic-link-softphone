@@ -169,6 +169,10 @@ class CoreContext: ObservableObject {
 					}
 				}
 				self.networkStatusIsConnected = isConnected
+				if isConnected, let core = self.mCore, core.globalState == .On {
+					// frantic.link subnet lock: re-check DNS when the network comes back.
+					FranticRegistrationGuard.enforce(core: core)
+				}
 			}
 			
 		}
@@ -524,6 +528,11 @@ class CoreContext: ObservableObject {
 			self.mCore.autoIterateEnabled = true
 			
 			try? self.mCore.start()
+			
+			// frantic.link subnet lock: pin the push proxy and suspend accounts outside the allowed subnets.
+			if self.mCore.globalState == .On {
+				FranticRegistrationGuard.enforce(core: self.mCore)
+			}
 		}
 	}
 	
@@ -539,6 +548,9 @@ class CoreContext: ObservableObject {
 
 			try? self.mCore.start()
 			AppServices.corePreferences.reloadFromConfig()
+			if self.mCore.globalState == .On {
+				FranticRegistrationGuard.enforce(core: self.mCore)
+			}
 		}
 	}
 

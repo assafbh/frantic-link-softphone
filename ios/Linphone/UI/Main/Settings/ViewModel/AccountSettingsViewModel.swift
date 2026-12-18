@@ -244,6 +244,9 @@ class AccountSettingsViewModel: ObservableObject {
 				newParams.limeServerUrl = self.limeServerUrl
 				
 				self.accountModel.account.params = newParams
+
+				// frantic.link subnet lock: keep the push proxy pinned after settings change.
+				FranticRegistrationGuard.enforce(core: core)
 				
 				SharedMainViewModel.shared.updateDisableMeetingFeature()
 				

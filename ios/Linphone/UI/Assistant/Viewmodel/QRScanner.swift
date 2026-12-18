@@ -47,21 +47,17 @@ class Coordinator: NSObject, AVCaptureMetadataOutputObjectsDelegate {
 	
 	@Binding var scanResult: String
 	private var lastResult: String = ""
-	
-	private var mCoreDelegate: CoreDelegate?
+	private var handling = false
 	
 	init(_ scanResult: Binding<String>) {
 		self._scanResult = scanResult
 		super.init()
-		
-		addDelegate()
 	}
 	
 	func metadataOutput(_ output: AVCaptureMetadataOutput, didOutput metadataObjects: [AVMetadataObject], from connection: AVCaptureConnection) {
 		
 		// Check if the metadataObjects array is not nil and it contains at least one object.
 		if metadataObjects.isEmpty {
-			scanResult = "Scan a QR code"
 			return
 		}
 		
@@ -70,58 +66,57 @@ class Coordinator: NSObject, AVCaptureMetadataOutputObjectsDelegate {
 			return
 		}
 		
-		if metadataObj.type == AVMetadataObject.ObjectType.qr,
-		   let result = metadataObj.stringValue {
-			if !result.isEmpty && result != lastResult {
-				if let url = NSURL(string: result) {
-					if UIApplication.shared.canOpenURL(url as URL) {
-						lastResult = result
-						coreContext.doOnCoreQueue { core in
-							try? core.setProvisioninguri(newValue: result)
-							core.stop()
-							try? core.start()
-						}
-					} else {
-						DispatchQueue.main.async {
-							ToastViewModel.shared.show("Invalide URI")
-						}
-					}
-				} else {
-					DispatchQueue.main.async {
-						ToastViewModel.shared.show("Invalide URI")
-					}
+		guard metadataObj.type == AVMetadataObject.ObjectType.qr,
+			  let result = metadataObj.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines),
+			  !result.isEmpty, result != lastResult, !handling else {
+			return
+		}
+		lastResult = result
+		
+		// Only frantic.link provisioning QR codes are accepted.
+		// Remote XML provisioning URLs and any other QR code are rejected.
+		switch ProvisioningLink.parse(result) {
+		case .notProvisioning:
+			showFailure(ProvisioningLink.invalidMessage)
+			return
+		case .rejected(let message):
+			showFailure(message)
+			return
+		case .credentials:
+			break
+		}
+		
+		handling = true
+		DispatchQueue.main.async {
+			self.scanResult = "Setting up your frantic.link account..."
+		}
+		coreContext.doOnCoreQueue { core in
+			let outcome = FranticProvisioning.apply(raw: result, core: core)
+			DispatchQueue.main.async {
+				switch outcome {
+				case .added:
+					self.scanResult = "Account added"
+					ToastViewModel.shared.show("Account added", duration: 3.0)
+					// Leave the scanner so the logged-in app shows.
+					self.coreContext.codeScannerIsOpen = false
+				case .failed(let message):
+					self.handling = false
+					self.showFailure(message)
 				}
 			}
 		}
 	}
 	
-	func addDelegate() {
-		mCoreDelegate = CoreDelegateStub(
-			onConfiguringStatus: { (_: Core, status: ConfiguringState, message: String) in
-				Log.info("New configuration state is \(status) = \(message)")
-				self.handleConfigurationChanged(status: status)
+	private func showFailure(_ message: String) {
+		DispatchQueue.main.async {
+			self.scanResult = message
+			ToastViewModel.shared.show(message, duration: 4.0)
+			// Allow the same QR code to be scanned again after a short pause.
+			DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) {
+				if self.lastResult != "" && !self.handling {
+					self.lastResult = ""
+				}
 			}
-		)
-		
-		if let delegate = mCoreDelegate {
-			coreContext.doOnCoreQueue { core in
-				core.addDelegate(delegate: delegate)
-			}
-		}
-	}
-	
-	func handleConfigurationChanged(status: ConfiguringState) {
-		switch status {
-		case .Successful:
-			DispatchQueue.main.async {
-				ToastViewModel.shared.show("Success_qr_code_validated")
-			}
-		case .Failed:
-			DispatchQueue.main.async {
-				ToastViewModel.shared.show("Invalide URI")
-			}
-		default:
-			break
 		}
 	}
 }
