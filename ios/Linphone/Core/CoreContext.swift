@@ -310,12 +310,31 @@ class CoreContext: ObservableObject {
 						}
 					}
 
+					// frantic.link: liblinphone does not read [app] team_id from the rc file.
+					// Without this, pn-param uses the SDK placeholder team "ABCD1234".
+					let franticTeamID = "ZCQ6536BJM"
+					if let corePushConfig = core.pushNotificationConfig, corePushConfig.teamId != franticTeamID {
+						corePushConfig.teamId = franticTeamID
+					}
 					for account in core.accountList {
-						if account.params?.pushNotificationConfig?.provider != ("apns" + pushEnvironment) {
+						let pushConfig = account.params?.pushNotificationConfig
+						let providerWrong = pushConfig?.provider != ("apns" + pushEnvironment)
+						let teamWrong = pushConfig?.teamId != franticTeamID
+						if providerWrong || teamWrong {
 							let newParams = account.params?.clone()
 							
-							Log.info("Account \(String(describing: newParams?.identityAddress?.asStringUriOnly())) - updating apple push provider from \(String(describing: newParams?.pushNotificationConfig?.provider)) to apns\(pushEnvironment)")
-							newParams?.pushNotificationConfig?.provider = "apns" + pushEnvironment
+							if providerWrong {
+								Log.info("Account \(String(describing: newParams?.identityAddress?.asStringUriOnly())) - updating apple push provider from \(String(describing: newParams?.pushNotificationConfig?.provider)) to apns\(pushEnvironment)")
+								newParams?.pushNotificationConfig?.provider = "apns" + pushEnvironment
+							}
+							if teamWrong {
+								Log.info("Account \(String(describing: newParams?.identityAddress?.asStringUriOnly())) - setting APNs team id \(franticTeamID)")
+								newParams?.pushNotificationConfig?.teamId = franticTeamID
+								// Clear a previously generated pn-param so the SDK rebuilds it with the new team id.
+								if let p = newParams?.pushNotificationConfig?.param, p.hasPrefix("ABCD1234.") {
+									newParams?.pushNotificationConfig?.param = ""
+								}
+							}
 							
 							account.params = newParams
 						}

@@ -117,6 +117,7 @@ enum FranticAccountSetup {
 			let pushEnvironment = ""
 #endif
 			accountParams.pushNotificationConfig?.provider = "apns" + pushEnvironment
+			accountParams.pushNotificationConfig?.teamId = "ZCQ6536BJM"
 
 			Log.info("\(tag) Creating \(identityAddress.asStringUriOnly()) via \(proxy.asStringUriOnly()) (TLS)")
 			let account = try core.createAccount(params: accountParams)

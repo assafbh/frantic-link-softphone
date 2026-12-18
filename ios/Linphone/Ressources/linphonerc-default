@@ -30,6 +30,7 @@ automatically_accept_direction=2 #receive only
 
 [app]
 default_domain=sip.frantic.link
+team_id=ZCQ6536BJM
 push_notification_domains=sip.frantic.link
 tunnel=disabled
 auto_download_incoming_voice_recordings=1
