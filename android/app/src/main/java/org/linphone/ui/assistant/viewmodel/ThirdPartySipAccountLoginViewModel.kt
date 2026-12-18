@@ -187,7 +187,8 @@ class ThirdPartySipAccountLoginViewModel
                 displayNameRaw = displayName.value,
                 authIdRaw = authId.value,
                 internationalPrefix = internationalPrefix.value,
-                internationalPrefixIso = internationalPrefixIsoCountryCode.value
+                internationalPrefixIso = internationalPrefixIsoCountryCode.value,
+                domainRaw = domain.value
             )
             if (result.account == null || result.authInfo == null) {
                 Log.e("$TAG Account was not created: ${result.error}")

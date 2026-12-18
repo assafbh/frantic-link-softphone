@@ -139,7 +139,13 @@ class AccountSettingsViewModel
                 account = found
 
                 val params = account.params
-                val pushAvailableForDomain = params.identityAddress?.domain in corePreferences.pushNotificationCompatibleDomains
+                // Any SIP domain on the frantic.link network supports push, not only sip.frantic.link.
+                val pushAvailableForDomain = params.identityAddress?.domain in
+                    corePreferences.pushNotificationCompatibleDomains ||
+                    FranticRegistrationGuard.isFranticDomain(
+                        coreContext.context,
+                        params.identityAddress?.domain
+                    )
                 isDomainInPushNotificationCompatibleList.postValue(pushAvailableForDomain)
                 if (pushAvailableForDomain) {
                     pushNotificationsAvailable.postValue(core.isPushNotificationAvailable)
@@ -216,7 +222,11 @@ class AccountSettingsViewModel
             if (::account.isInitialized) {
                 val newParams = account.params.clone()
 
-                newParams.pushNotificationAllowed = core.isPushNotificationAvailable && pushNotificationsEnabled.value == true
+                // Only change the push setting when the push switch is shown.
+                if (isDomainInPushNotificationCompatibleList.value == true) {
+                    newParams.pushNotificationAllowed =
+                        core.isPushNotificationAvailable && pushNotificationsEnabled.value == true
+                }
 
                 newParams.instantMessagingEncryptionMandatory = imEncryptionMandatory.value == true
 

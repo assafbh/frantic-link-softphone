@@ -15,30 +15,40 @@ import java.net.URI
 import java.net.URLDecoder
 
 /**
- * A provisioning payload carries only a username, a password, and an optional display name.
- * It cannot select a SIP server. The password is redacted from [toString].
+ * A provisioning payload carries a username, a password, an optional display name,
+ * and an optional per-PBX SIP domain. It cannot select the push gateway. The password is redacted from [toString].
  */
 data class ProvisioningCredentials(
     val username: String,
     val password: String,
-    val displayName: String?
+    val displayName: String?,
+    /** Optional per-PBX SIP domain (keys domain, server, host). Null means the default domain. */
+    val domain: String? = null
 ) {
     override fun toString(): String {
-        return "ProvisioningCredentials(username=$username, displayName=$displayName)"
+        return "ProvisioningCredentials(username=$username, displayName=$displayName, domain=$domain)"
     }
 }
 
 object ProvisioningLink {
-    private val SERVER_KEYS = listOf(
-        "domain",
-        "server",
+    /** Keys that would try to change the push gateway or transport. The app never accepts them. */
+    private val FORBIDDEN_KEYS = listOf(
         "proxy",
         "outbound_proxy",
         "outboundproxy",
-        "host",
-        "registrar"
+        "registrar",
+        "transport",
+        "port"
     )
 
+    /** Keys that select the SIP identity domain of a frantic.link PBX. */
+    private val DOMAIN_KEYS = listOf("domain", "server", "host")
+
+    /**
+     * @param allowedDomain kept for callers; the domain itself is checked by
+     * [FranticRegistrationGuard.validateDomain] with the subnet lock.
+     */
+    @Suppress("UNUSED_PARAMETER")
     fun parse(raw: String?, allowedDomain: String): ProvisioningCredentials? {
         if (raw.isNullOrBlank()) return null
         val uri = try {
@@ -57,13 +67,23 @@ object ProvisioningLink {
         if (!accepted) return null
 
         val params = parseQuery(uri.rawQuery)
-        val allowedHost = SubnetLock.normalizeHost(allowedDomain).lowercase()
-        for (key in SERVER_KEYS) {
-            val value = params[key] ?: continue
-            val normalized = SubnetLock.normalizeHost(value).lowercase()
-            if (normalized.isNotEmpty() && normalized != allowedHost) {
+        for (key in FORBIDDEN_KEYS) {
+            if (params[key] != null) {
                 return null
             }
+        }
+        // A per-PBX domain is accepted here. FranticAccountSetup refuses it unless
+        // it resolves inside the frantic.link subnets.
+        var domain: String? = null
+        for (key in DOMAIN_KEYS) {
+            val value = params[key] ?: continue
+            val normalized = SubnetLock.normalizeHost(value)
+            if (normalized.isEmpty()) continue
+            val existing = domain
+            if (existing != null && !existing.equals(normalized, ignoreCase = true)) {
+                return null
+            }
+            domain = normalized
         }
         val username = first(params, "username", "user", "u")?.trim().orEmpty()
         val password = first(params, "password", "pass", "p") ?: return null
@@ -71,7 +91,7 @@ object ProvisioningLink {
         val displayName = first(params, "display_name", "displayname", "name", "n")
             ?.trim()
             ?.ifEmpty { null }
-        return ProvisioningCredentials(username, password, displayName)
+        return ProvisioningCredentials(username, password, displayName, domain)
     }
 
     private fun first(params: Map<String, String>, vararg keys: String): String? {
@@ -90,7 +110,7 @@ object ProvisioningLink {
             val separator = part.indexOf('=')
             val key = if (separator >= 0) part.substring(0, separator) else part
             val value = if (separator >= 0) part.substring(separator + 1) else ""
-            out[decode(key)] = decode(value)
+            out[decode(key).lowercase()] = decode(value)
         }
         return out
     }

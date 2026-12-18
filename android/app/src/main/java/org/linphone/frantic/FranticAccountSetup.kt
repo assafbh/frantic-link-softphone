@@ -36,7 +36,8 @@ object FranticAccountSetup {
         displayNameRaw: String?,
         authIdRaw: String?,
         internationalPrefix: String?,
-        internationalPrefixIso: String?
+        internationalPrefixIso: String?,
+        domainRaw: String? = null
     ): AccountSetupResult {
         val config = FranticConfigLoader.load(context)
         val decision = SubnetLock.evaluate(
@@ -46,7 +47,11 @@ object FranticAccountSetup {
         )
         if (!decision.allowed) {
             Log.e("$TAG Refusing to create an account: ${decision.reason}")
-            return AccountSetupResult(null, null, decision.reason)
+            return AccountSetupResult(
+                null,
+                null,
+                "The frantic.link push server could not be verified on the frantic.link network. Check your internet connection and try again."
+            )
         }
 
         var user = usernameRaw.trim()
@@ -55,7 +60,13 @@ object FranticAccountSetup {
         } else if (user.startsWith("sips:", ignoreCase = true)) {
             user = user.substring(5)
         }
-        user = user.substringBefore('@').trim()
+        var domainFromUser: String? = null
+        val at = user.indexOf('@')
+        if (at >= 0) {
+            domainFromUser = user.substring(at + 1)
+            user = user.substring(0, at)
+        }
+        user = user.trim()
         if (user.isEmpty() || user.any { it.isWhitespace() }) {
             return AccountSetupResult(null, null, "Enter the extension username")
         }
@@ -64,7 +75,15 @@ object FranticAccountSetup {
             return AccountSetupResult(null, null, "Enter the extension password")
         }
 
-        val domain = config.host
+        var requestedDomain = domainRaw
+        val fromUser = domainFromUser
+        if (fromUser != null && SubnetLock.normalizeHost(fromUser).isNotEmpty()) {
+            requestedDomain = fromUser
+        }
+        val (domain, domainError) = FranticRegistrationGuard.validateDomain(context, requestedDomain)
+        if (domain == null) {
+            return AccountSetupResult(null, null, domainError ?: "The server is not on the frantic.link network.")
+        }
         val identity = "sip:$user@$domain"
         val identityAddress = Factory.instance().createAddress(identity)
             ?: return AccountSetupResult(null, null, "Cannot build a SIP address for $identity")
@@ -137,7 +156,7 @@ object FranticProvisioning {
             ?: return AccountSetupResult(
                 null,
                 null,
-                "This provisioning link is missing a username and password, or it tries to set a server"
+                "This provisioning link is missing a username and password, or it tries to change the frantic.link push server"
             )
         val result = FranticAccountSetup.create(
             core = core,
@@ -145,6 +164,7 @@ object FranticProvisioning {
             usernameRaw = credentials.username,
             passwordRaw = credentials.password,
             displayNameRaw = credentials.displayName,
+            domainRaw = credentials.domain,
             authIdRaw = null,
             internationalPrefix = null,
             internationalPrefixIso = null

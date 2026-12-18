@@ -45,6 +45,7 @@ import androidx.core.text.isDigitsOnly
 import androidx.lifecycle.MutableLiveData
 import kotlin.system.exitProcess
 import org.linphone.BuildConfig
+import org.linphone.frantic.FranticConfigLoader
 import org.linphone.frantic.FranticRegistrationGuard
 import org.linphone.LinphoneApplication.Companion.coreContext
 import org.linphone.LinphoneApplication.Companion.corePreferences
@@ -816,6 +817,10 @@ class CoreContext
         // Migration used to restore Belledonne URLs. Re-apply the lock after it.
         FranticRegistrationGuard.enforce(core, context)
 
+        // frantic.link: existing accounts on any frantic.link PBX domain must keep push enabled
+        // and use the FCM provider.
+        enablePushForFranticAccounts()
+
         if (core.defaultAccount == null) {
             val accounts = core.accountList
             if (accounts.isEmpty()) {
@@ -1306,10 +1311,45 @@ class CoreContext
     }
 
     @WorkerThread
+    private fun enablePushForFranticAccounts() {
+        if (!core.isPushNotificationAvailable) {
+            Log.w("$TAG Push notifications are not available on this device, not updating accounts")
+            return
+        }
+        val wantedProvider = FranticConfigLoader.load(context).pushProvider.ifEmpty { "fcm" }
+        val corePush = core.pushNotificationConfig
+        if (corePush != null && corePush.provider != wantedProvider) {
+            Log.i("$TAG Setting core push provider from [${corePush.provider}] to [$wantedProvider]")
+            corePush.provider = wantedProvider
+        }
+        for (account in core.accountList) {
+            val params = account.params
+            val domain = params.identityAddress?.domain
+            val frantic = domain in corePreferences.pushNotificationCompatibleDomains ||
+                FranticRegistrationGuard.isFranticDomain(context, domain)
+            if (!frantic) continue
+            val pushConfig = params.pushNotificationConfig
+            val providerWrong = pushConfig != null && pushConfig.provider != wantedProvider
+            if (params.pushNotificationAllowed && !providerWrong) continue
+            val clone = params.clone()
+            if (!clone.pushNotificationAllowed) {
+                Log.i("$TAG Enabling push notifications for [${params.identityAddress?.asStringUriOnly()}]")
+                clone.pushNotificationAllowed = true
+            }
+            if (providerWrong) {
+                Log.i("$TAG Setting push provider [$wantedProvider] for [${params.identityAddress?.asStringUriOnly()}]")
+                clone.pushNotificationConfig?.provider = wantedProvider
+            }
+            account.params = clone
+        }
+    }
+
+    @WorkerThread
     private fun disablePushNotificationsFromThirdPartySipAccounts() {
         for (account in core.accountList) {
             val params = account.params
-            val pushAvailableForDomain = params.identityAddress?.domain in corePreferences.pushNotificationCompatibleDomains
+            val pushAvailableForDomain = params.identityAddress?.domain in corePreferences.pushNotificationCompatibleDomains ||
+                FranticRegistrationGuard.isFranticDomain(context, params.identityAddress?.domain)
             if (!pushAvailableForDomain && params.pushNotificationAllowed) {
                 val clone = params.clone()
                 clone.pushNotificationAllowed = false

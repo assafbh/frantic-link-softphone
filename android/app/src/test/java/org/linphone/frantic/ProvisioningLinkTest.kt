@@ -53,18 +53,18 @@ class ProvisioningLinkTest {
     }
 
     @Test
-    fun rejectsMissingPasswordForeignServerAndCleartextHttp() {
+    fun rejectsMissingPasswordPushServerOverrideAndCleartextHttp() {
         assertNull(ProvisioningLink.parse("frantic://provision?username=alice", domain))
         assertNull(ProvisioningLink.parse("frantic://provision?u=alice&p=", domain))
         assertNull(
             ProvisioningLink.parse(
-                "frantic://provision?u=alice&p=pw&domain=sip.example.com",
+                "frantic://provision?u=alice&p=pw&proxy=sip.example.com",
                 domain
             )
         )
         assertNull(
             ProvisioningLink.parse(
-                "https://frantic.link/provision?u=alice&p=pw&server=203.0.113.9",
+                "https://frantic.link/provision?u=alice&p=pw&outbound_proxy=203.0.113.9",
                 domain
             )
         )
@@ -76,6 +76,32 @@ class ProvisioningLinkTest {
         )
         assertNull(ProvisioningLink.parse("https://evil.example/provision?u=alice&p=pw", domain))
         assertNull(ProvisioningLink.parse("sip:alice@sip.frantic.link", domain))
+    }
+
+    @Test
+    fun readsAPerPbxDomainForTheSubnetLockToCheck() {
+        val byDomain = ProvisioningLink.parse(
+            "frantic://provision?u=alice&p=pw&domain=sip.example.com",
+            domain
+        )
+        assertEquals("sip.example.com", byDomain?.domain)
+
+        val byServer = ProvisioningLink.parse(
+            "https://frantic.link/provision?u=212&p=pw&server=208.89.96.104",
+            domain
+        )
+        assertEquals("212", byServer?.username)
+        assertEquals("208.89.96.104", byServer?.domain)
+
+        val none = ProvisioningLink.parse("frantic://provision?u=alice&p=pw", domain)
+        assertNull(none?.domain)
+
+        assertNull(
+            ProvisioningLink.parse(
+                "frantic://provision?u=alice&p=pw&domain=a.example.com&host=b.example.com",
+                domain
+            )
+        )
     }
 
     @Test

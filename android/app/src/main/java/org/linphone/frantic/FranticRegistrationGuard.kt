@@ -74,6 +74,40 @@ object FranticRegistrationGuard {
         account.refreshRegister()
     }
 
+    fun check(host: String, config: FranticLockConfig): LockDecision {
+        return SubnetLock.evaluate(host, resolve(host), config.allowedCidrs)
+    }
+
+    /**
+     * Checks a requested SIP identity domain. Empty means the default domain.
+     * Returns the normalized domain, or an American English error message.
+     */
+    fun validateDomain(context: Context, requested: String?): Pair<String?, String?> {
+        val config = FranticConfigLoader.load(context)
+        var domain = SubnetLock.normalizeHost(requested.orEmpty())
+        if (domain.isEmpty()) {
+            domain = config.host
+        }
+        val decision = check(domain, config)
+        if (decision.allowed) {
+            return Pair(domain, null)
+        }
+        Log.e("$TAG Domain [$domain] refused: ${decision.reason}")
+        return Pair(
+            null,
+            "The server $domain is not on the frantic.link network. Use sip.frantic.link or a frantic.link PBX server."
+        )
+    }
+
+    /** True when [domain] is a frantic.link domain, so push notifications work for it. */
+    fun isFranticDomain(context: Context, domain: String?): Boolean {
+        val host = SubnetLock.normalizeHost(domain.orEmpty())
+        if (host.isEmpty()) return false
+        val config = FranticConfigLoader.load(context)
+        if (host.equals(config.host, ignoreCase = true)) return true
+        return check(host, config).allowed
+    }
+
     fun resolve(host: String): List<String> {
         val normalized = SubnetLock.normalizeHost(host)
         if (normalized.isEmpty()) return emptyList()
@@ -119,14 +153,10 @@ object FranticRegistrationGuard {
         val params = account.params
         val identity = params.identityAddress?.asStringUriOnly().orEmpty()
         val suspendedKey = "suspended_" + identity.replace(Regex("[^A-Za-z0-9]"), "_")
-        val serverHost = params.routesAddresses.firstOrNull()?.domain
-            ?: params.serverAddress?.domain
-            ?: config.proxyHost
-        val accountDecision = SubnetLock.evaluate(
-            serverHost,
-            resolve(serverHost),
-            config.allowedCidrs
-        )
+        // Parity with iOS: the SIP identity domain must be on the frantic.link network.
+        // The route and server are pinned to push.frantic.link below.
+        val identityDomain = params.identityAddress?.domain.orEmpty()
+        val accountDecision = check(identityDomain, config)
         val allowed = domainDecision.allowed && accountDecision.allowed
         val wasSuspended = core.config.getBool("app", suspendedKey, false)
         val wantRegister = when {
