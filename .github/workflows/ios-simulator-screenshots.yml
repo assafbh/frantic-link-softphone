@@ -43,9 +43,9 @@ jobs:
             -sdk iphonesimulator \
             -destination "generic/platform=iOS Simulator" \
             -derivedDataPath build/sim-dd \
-            CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_IDENTITY="-" \
+            DEVELOPMENT_TEAM="" \
             | tail -n 60
 
           APP_PATH=$(find build/sim-dd/Build/Products/Debug-iphonesimulator -maxdepth 2 -name "*.app" | head -n 1)
@@ -88,8 +88,10 @@ jobs:
               --wifiBars 3 \
               --cellularBars 4 || true
             xcrun simctl install "$udid" "$APP_PATH"
-            xcrun simctl launch "$udid" link.frantic.softphone
-            sleep 8
+            PID=$(xcrun simctl launch "$udid" link.frantic.softphone | awk '{print $2}')
+            echo "Launched PID: $PID"
+            sleep 12
+            xcrun simctl spawn "$udid" launchctl list | grep -i frantic || true
             xcrun simctl io "$udid" screenshot "build/screenshots/${label}-01-welcome-qr.png"
             xcrun simctl shutdown "$udid" || true
           }
