@@ -1128,7 +1128,6 @@
 			path = Viewmodel;
 			sourceTree = "<group>";
 		};
-		D7ADF6012AFE5C7C00212231 /* Ressources */ = {
 		FA12C0DE20261217000000D1 /* Frantic */ = {
 			isa = PBXGroup;
 			children = (
@@ -1141,6 +1140,7 @@
 			path = Frantic;
 			sourceTree = "<group>";
 		};
+		D7ADF6012AFE5C7C00212231 /* Ressources */ = {
 			isa = PBXGroup;
 			children = (
 				D7BC10D52F4EF21D00F09BDA /* Sounds */,
