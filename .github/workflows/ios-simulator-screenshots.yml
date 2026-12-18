@@ -1,0 +1,127 @@
+name: iOS Simulator Store Screenshots
+
+on:
+  workflow_dispatch:
+
+jobs:
+  simulator-screenshots:
+    name: Build for iOS Simulator & Capture Store Screenshots
+    runs-on: macos-15
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select latest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app || true
+          XCODE_APP=$(ls -d /Applications/Xcode_*.app /Applications/Xcode.app 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$XCODE_APP" ]; then
+            sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          fi
+          xcodebuild -version
+          swift --version
+          if swift --version | grep -qE "Swift version (5\.|6\.0|6\.1)"; then
+            echo "Swift < 6.2 detected; removing Package.resolved to allow compatible swift-protobuf resolution"
+            rm -f ios/LinphoneApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+          fi
+
+      - name: Resolve Swift Package dependencies
+        run: |
+          xcodebuild -resolvePackageDependencies \
+            -project ios/LinphoneApp.xcodeproj \
+            -scheme Linphone
+
+      - name: Build iOS app for Simulator (unsigned)
+        run: |
+          set -euo pipefail
+          xcodebuild build \
+            -project ios/LinphoneApp.xcodeproj \
+            -scheme Linphone \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath build/sim-dd \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            | tail -n 60
+
+          APP_PATH=$(find build/sim-dd/Build/Products/Debug-iphonesimulator -maxdepth 2 -name "*.app" | head -n 1)
+          echo "Built app: $APP_PATH"
+          test -n "$APP_PATH"
+          echo "APP_PATH=$APP_PATH" >> "$GITHUB_ENV"
+
+      - name: Capture iPhone 6.9" and iPad 13" Simulator screenshots
+        run: |
+          set -euo pipefail
+          mkdir -p build/screenshots
+          xcrun simctl list devices available
+
+          find_udid() {
+            local pattern="$1"
+            xcrun simctl list devices available -j | python3 -c "
+          import json, re, sys
+          pat = re.compile(sys.argv[1], re.I)
+          data = json.load(sys.stdin)
+          for rt, devs in sorted(data.get('devices', {}).items(), reverse=True):
+              if 'iOS' not in rt:
+                  continue
+              for d in devs:
+                  if d.get('isAvailable') and pat.search(d.get('name', '')):
+                      print(d['udid'])
+                      sys.exit(0)
+          " "$pattern"
+          }
+
+          capture_device() {
+            local label="$1"
+            local udid="$2"
+            echo "=== Capturing $label ($udid) ==="
+            xcrun simctl boot "$udid" || true
+            xcrun simctl bootstatus "$udid" -b
+            xcrun simctl status_bar "$udid" override \
+              --time "9:41" \
+              --batteryState charged \
+              --batteryLevel 100 \
+              --wifiBars 3 \
+              --cellularBars 4 || true
+            xcrun simctl install "$udid" "$APP_PATH"
+            xcrun simctl launch "$udid" link.frantic.softphone
+            sleep 8
+            xcrun simctl io "$udid" screenshot "build/screenshots/${label}-01-welcome-qr.png"
+            xcrun simctl shutdown "$udid" || true
+          }
+
+          IPHONE_UDID=$(find_udid 'iPhone 16 Pro Max' || true)
+          if [ -z "$IPHONE_UDID" ]; then
+            IPHONE_UDID=$(find_udid 'iPhone 15 Pro Max' || true)
+          fi
+          if [ -z "$IPHONE_UDID" ]; then
+            IPHONE_UDID=$(find_udid 'iPhone.*Pro Max' || true)
+          fi
+          echo "Selected iPhone UDID: $IPHONE_UDID"
+          test -n "$IPHONE_UDID"
+          capture_device "iphone-6.9" "$IPHONE_UDID"
+
+          IPAD_UDID=$(find_udid 'iPad Pro 13-inch' || true)
+          if [ -z "$IPAD_UDID" ]; then
+            IPAD_UDID=$(find_udid 'iPad Pro \(12\.9-inch' || true)
+          fi
+          if [ -z "$IPAD_UDID" ]; then
+            IPAD_UDID=$(find_udid 'iPad Pro' || true)
+          fi
+          echo "Selected iPad UDID: $IPAD_UDID"
+          test -n "$IPAD_UDID"
+          capture_device "ipad-13" "$IPAD_UDID"
+
+          file build/screenshots/*.png
+          ls -la build/screenshots/
+
+      - name: Upload Simulator screenshots artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator-screenshots
+          path: build/screenshots/*.png
+          retention-days: 7
