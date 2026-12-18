@@ -58,8 +58,8 @@ struct QrCodeScannerFragment: View {
 					ThirdPartySipAccountLoginFragment(accountLoginViewModel: accountLoginViewModel)
 				}, label: {
 					Text("assistant_qr_enter_manually")
-						.default_text_style_white_600(styleSize: 15)
 						.underline()
+						.default_text_style_white_600(styleSize: 15)
 						.padding(.horizontal, 18)
 						.padding(.vertical, 10)
 						.background(Color.black.opacity(0.55))
